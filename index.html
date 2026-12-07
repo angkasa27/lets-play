@@ -1,0 +1,540 @@
+<!doctype html>
+<!-- Color Recall: quiz-style color memory game, single file, no build step. Open with #dev at the end of the URL for scoring knobs + spam test.
+     Game history lives in this browser's localStorage only (key: color-recall-games), no server yet. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Color Recall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* neutral graphite on purpose: a tinted background shifts how the target color is perceived */
+:root{--bg:#141415;--raised:#232325;--raised2:#2e2e31;--line:rgba(237,237,237,.08);--text:#ededed;--text2:#a1a1a6;--muted:#85858b;
+  --chip:#ececec;--chip-ink:#3a3a3c;--accent:#ff5fa2;--ease:cubic-bezier(.22,1,.36,1);--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{font-family:'Space Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--text);margin:0;min-height:100vh;
+  display:flex;gap:48px;flex-wrap:wrap;justify-content:center;align-items:flex-start;padding:32px 16px}
+#game{width:320px;max-width:100%;position:relative}
+.screen{display:none;text-align:center;min-height:500px}.screen.on{display:block}
+h1{margin:24px 0 8px;font-size:32px;font-weight:500;letter-spacing:-.01em}
+h2{margin:0;font-size:20px;font-weight:500}
+p{color:var(--text2);margin:0;font-size:15px}
+
+/* the Play button, kept as-is */
+.btn{font:inherit;font-size:18px;font-weight:700;padding:14px 32px;border-radius:999px;border:0;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 4px 0 #b83b74;transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b83b74}.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.link:focus-visible,.mode:focus-visible,.level:focus-visible{outline:2px solid var(--text);outline-offset:4px}
+.link{font:inherit;font-size:14px;background:none;border:0;color:var(--text2);cursor:pointer;padding:8px;transition:color 120ms var(--ease)}
+.link:hover{color:var(--text)}
+
+/* step 1: each mode is a big 3D square button, same press feel as Play */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}
+.mode{font:inherit;aspect-ratio:1;border:0;border-radius:20px;cursor:pointer;color:#141415;background:var(--c);box-shadow:0 6px 0 var(--d);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
+.mode:active{transform:translateY(4px);box-shadow:0 2px 0 var(--d)}
+.mode svg{margin-bottom:8px}
+.mode b{font-size:20px;font-weight:600}
+.mode span{font-family:var(--mono);font-size:12px;opacity:.75}
+/* step 2: level list + top scores */
+.stephead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.stephead .link{display:inline-flex;align-items:center;gap:4px;padding:8px 0}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border-radius:999px;font-size:13px;font-weight:500;color:#141415;background:var(--c)}
+/* 3D tab switch: every tab is a raised key, the selected one is lit */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:4px}
+.level{font:inherit;font-size:15px;font-weight:600;color:var(--text2);border:0;border-radius:12px;padding:12px 0;cursor:pointer;background:var(--raised2);box-shadow:0 4px 0 #1b1b1d;
+  transition:transform 120ms var(--ease),box-shadow 120ms var(--ease),background-color 120ms var(--ease),color 120ms var(--ease)}
+.level:active{transform:translateY(3px);box-shadow:0 1px 0 #1b1b1d}
+.level.on{background:var(--text);color:#141415;box-shadow:0 4px 0 #8f8f95}
+.level.on:active{box-shadow:0 1px 0 #8f8f95}
+.board-title{font-size:14px;color:var(--text2);margin:24px 0 4px;text-align:left}
+.board{list-style:none;margin:0;padding:0;text-align:left;font-variant-numeric:tabular-nums}
+.board li{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;height:40px;border-bottom:1px solid var(--line);font-size:15px}
+.board .meta{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* HUD: bar, then clock · dots · score */
+.bar{height:4px;border-radius:2px;background:var(--raised);overflow:hidden}
+.bar div{height:100%;background:var(--accent);width:100%}
+.hudrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:12px 0 24px;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--raised);color:var(--text);transition:background-color 180ms var(--ease),color 180ms var(--ease)}
+.pill svg{color:var(--muted)}.scorep svg{color:var(--accent)}
+.clockp{justify-self:start}.scorep{justify-self:end}
+.clockp:has(#clock:empty){visibility:hidden}
+.clockp.warn{background:var(--accent);color:#fff}.clockp.warn svg{color:#fff}
+.dots{display:flex;gap:6px;color:var(--text2)}.dots i{width:8px;height:8px;border-radius:50%;background:var(--raised)}
+.dots i.done{background:var(--muted)}.dots i.now{background:var(--accent)}
+
+/* signature: every swatch is a paint chip with a mono caption strip */
+.chip{border-radius:12px;overflow:hidden;background:var(--chip);text-align:left}
+.chip-color{height:240px}
+.chip-cap{display:flex;justify-content:space-between;padding:8px 12px;font-family:var(--mono);font-size:12px;color:var(--chip-ink)}
+
+/* idle: a fanned stack of chips */
+.fan{position:relative;height:148px;margin-top:8px}
+.fan .chip{position:absolute;left:50%;top:0;width:96px;margin-left:-48px}
+.fan .chip-color{height:104px}
+.fan .chip:nth-child(1){transform:translateX(-48px) rotate(-10deg)}
+.fan .chip:nth-child(3){transform:translateX(48px) rotate(10deg)}
+
+/* 3 · 2 · 1 before the first color, same footprint as the chip */
+.countdown{height:272px;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:500;font-variant-numeric:tabular-nums}
+.countdown span{animation:count-in 300ms var(--ease)}
+@keyframes count-in{from{opacity:0;transform:scale(.6)}}
+
+/* pick */
+canvas{display:block;margin:0 auto;border-radius:50%;cursor:crosshair;touch-action:none;max-width:100%}
+#light{width:100%;-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;margin:20px 0 0}
+#light::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--bg)}
+#light::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--bg)}
+.pickrow{display:flex;align-items:center;justify-content:space-between;margin-top:24px}
+.preview{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--raised)}
+
+/* result */
+.pct{font-size:56px;font-weight:500;line-height:1;margin-top:20px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.verdict{display:flex;justify-content:center;align-items:baseline;gap:12px;margin-top:8px;font-size:18px}
+.gain{font-family:var(--mono);font-size:16px;color:var(--accent)}
+.speed{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.tip{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:20px;font-size:15px;color:var(--text2)}
+.tip svg{color:var(--muted)}
+.breakdown{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px;margin-top:16px;text-align:left}
+.breakdown div{font-size:12px;color:var(--muted)}
+.breakdown .row{display:flex;justify-content:space-between;font-family:var(--mono)}
+.breakdown .track{height:4px;border-radius:2px;background:var(--raised);margin-top:4px;overflow:hidden}
+.breakdown .track span{display:block;height:100%;background:var(--muted)}
+.breakdown .good{color:var(--text)}.breakdown .good .track span{background:var(--accent)}
+.popper{position:absolute;top:-16px;right:-12px;animation:pop 300ms var(--ease)}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-20deg)}}
+.confetti{position:absolute;top:-8px;width:8px;height:12px;border-radius:2px;animation:fall 1.8s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(640px) rotate(540deg);opacity:0}}
+
+/* done */
+.big{font-size:56px;font-weight:500;line-height:1;margin-top:32px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.sub{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:8px;line-height:20px}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{display:flex;flex-direction:column;gap:4px;padding:16px 0}.stats div+div{border-left:1px solid var(--line)}
+.stats b{font-size:28px;font-weight:500;font-variant-numeric:tabular-nums}
+.stats span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+#doneBreakdown{margin-top:24px}
+.pairs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:24px 0 32px}
+.pair{display:flex;height:40px;border-radius:6px;overflow:hidden}.pair span{flex:1}
+
+/* my games */
+.games-head{display:flex;justify-content:space-between;align-items:center}
+.games{list-style:none;margin:16px 0 0;padding:0;text-align:left}
+.games li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.games .meta{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.games .pts{text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);margin-top:32px;font-size:14px}
+
+/* dev panel (#dev only) */
+body:not(.dev) #side{display:none}
+#side{width:400px;max-width:100%;font-size:13px;color:var(--text2)}#side h3{font-size:14px;font-weight:500;color:var(--text);margin:24px 0 8px}#side input{width:100%}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12px}td,th{padding:4px 8px;text-align:right;font-weight:400;border-bottom:1px solid var(--line)}
+.sw{width:28px;height:16px;border-radius:4px;display:inline-block;vertical-align:middle}
+</style></head><body>
+
+<div id="game">
+  <div id="hud" hidden>
+    <div class="bar"><div id="bar"></div></div>
+    <div class="hudrow"><span class="pill clockp" id="clockPill"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span id="clock"></span></span><div class="dots" id="dots"></div><span class="pill scorep"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><span id="total"></span></span></div>
+  </div>
+
+  <div class="screen on" id="s-idle">
+    <div class="fan" id="fan"></div>
+    <h1>Color Recall</h1>
+    <p>Remember it. Find it.</p>
+    <div class="modes" id="modes"></div>
+    <button class="link" id="openGames" style="margin-top:16px">My games</button>
+  </div>
+
+  <div class="screen" id="s-level">
+    <div class="stephead"><button class="link" id="toModes"></button><span class="badge" id="modeBadge"></span></div>
+    <div class="tabs" id="levels" role="tablist"></div>
+    <div class="board-title" id="boardTitle"></div>
+    <ul class="board" id="board"></ul>
+    <div style="margin-top:32px"><button class="btn" id="start">Play</button></div>
+  </div>
+
+  <div class="screen" id="s-count"><div class="countdown" id="countNum"></div></div>
+
+  <div class="screen" id="s-memorize">
+    <div class="chip"><div class="chip-color" id="target"></div><div class="chip-cap"><span id="capNo"></span><span>Remember</span></div></div>
+  </div>
+
+  <div class="screen" id="s-pick">
+    <canvas id="wheel" width="280" height="280"></canvas>
+    <input type="range" id="light" min="0" max="100" value="50" aria-label="Lightness">
+    <div class="pickrow"><div class="preview" id="preview"></div><button class="btn" id="submit" disabled>Submit</button></div>
+  </div>
+
+  <div class="screen" id="s-result">
+    <div style="position:relative">
+      <div class="chip"><div class="chip-color" id="split"></div><div class="chip-cap"><span>Target</span><span>You</span></div></div>
+      <span id="popper"></span>
+    </div>
+    <div class="pct" id="pct"></div>
+    <div class="verdict"><span id="verdict"></span><span class="gain" id="gain"></span><span class="speed" id="speed"></span></div>
+    <div class="tip" id="tip"></div>
+    <div class="breakdown" id="breakdown"></div>
+  </div>
+
+  <div class="screen" id="s-done">
+    <div class="big" id="doneTotal"></div>
+    <div class="sub">points</div>
+    <div class="stats"><div><b id="doneAcc"></b><span>Accuracy</span></div><div><b id="doneTime"></b><span>Avg time</span></div></div>
+    <div class="breakdown" id="doneBreakdown"></div>
+    <div class="pairs" id="pairs"></div>
+    <button class="btn" id="again">Play again</button>
+    <div style="margin-top:12px"><button class="link" id="toMenu">Menu</button><button class="link" id="doneGames">My games</button></div>
+  </div>
+
+  <div class="screen" id="s-games" style="text-align:left">
+    <div class="games-head"><h2>My games</h2><button class="link" id="back">Back</button></div>
+    <div id="gamesBody"></div>
+  </div>
+</div>
+
+<div id="side">
+  <h3>Scoring knobs</h3>
+  <div>accuracy = 100 · max(0, 1 − ΔE/cutoff)^exp · points = 2·2^(acc/10) · Rush × speed (1 → 0.5 from 2s to 10s)</div>
+  <label>Cutoff ΔE <b id="kv"></b><input type="range" id="k" min="0.1" max="0.6" step="0.01" value="0.35"></label>
+  <label>Exponent <b id="pv"></b><input type="range" id="p" min="1" max="4" step="0.1" value="1.5"></label>
+  <label>Memorize secs <b id="mv"></b><input type="range" id="mem" min="1" max="5" step="1" value="3"></label>
+  <div id="curve" style="font-family:var(--mono);font-size:12px"></div>
+  <h3>Spam test, current level, 2,000 simulated Classic games</h3>
+  <table id="sim"></table>
+  <h3>This game</h3>
+  <table id="hist"></table>
+</div>
+
+<script>
+const ROUNDS = 10, PICK_SECS = 10, RUSH_SECS = 60, BOARD_ROWS = 5;
+// lo/hi: target lightness range · wL: how much lightness error counts · fixedL: slider hidden, set to the target's lightness
+const LEVELS = {
+  easy:   {name: 'Easy',   lo: .35, hi: .65, wL: 1,  fixedL: true, hint: 'wheel only'},
+  medium: {name: 'Medium', lo: .35, hi: .65, wL: .5, hint: 'lightness counts half'},
+  hard:   {name: 'Hard',   lo: .2,  hi: .8,  wL: 1,  hint: 'everything counts'},
+};
+const MODES = {
+  classic: {name: 'Classic', hint: '10 colors', color: '#4fc1b0', dark: '#2f8a7d', icon: 'target'},
+  rush:    {name: 'Rush',    hint: '60 seconds', color: '#ff9a4d', dark: '#c4651f', icon: 'zap'},
+};
+const STORE = 'color-recall-games';
+const $ = id => document.getElementById(id);
+document.body.classList.toggle('dev', location.hash === '#dev');
+const K = () => +$('k').value, P = () => +$('p').value, MEM = () => +$('mem').value;
+let mode = 'classic', level = 'medium';
+const LV = () => LEVELS[level];
+
+// ---- icons (lucide paths, 1.5 stroke)
+const svg = (inner, size = 18) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const ICONS = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  drop: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  hue: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  back: '<path d="m15 18-6-6 6-6"/>',
+};
+// multicolor party popper (lucide shape, one color per piece)
+const PARTY = `<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="#ffb020" d="M5.8 11.3 2 22l10.7-3.79"/><path stroke="#ffb020" d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/>
+<path stroke="#ff5fa2" d="M22 2l-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/>
+<path stroke="#4fc1b0" d="M22 13l-.82-.33c-.86-.34-1.82.2-1.98 1.11-.11.7-.72 1.22-1.43 1.22H17"/>
+<path stroke="#6ea8ff" d="M11 2l.33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"/>
+<path stroke="#ffe066" d="M4 3h.01M22 20h.01"/><path stroke="#b38cff" d="M15 2h.01M22 8h.01"/></svg>`;
+
+// ---- color math
+function hsl2rgb({h, s, l}) {
+  const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return [f(0), f(8), f(4)].map(v => Math.round(v * 255));
+}
+const css = c => c ? `rgb(${hsl2rgb(c)})` : '#232325';
+function oklab([r, g, b]) {
+  [r, g, b] = [r, g, b].map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const l = Math.cbrt(0.4122214708*r + 0.5363325363*g + 0.0514459929*b),
+        m = Math.cbrt(0.2119034982*r + 0.6806995451*g + 0.1073969566*b),
+        s = Math.cbrt(0.0883024619*r + 0.2817188376*g + 0.6299787005*b);
+  return [0.2104542553*l + 0.7936177850*m - 0.0040720468*s,
+          1.9779984951*l - 2.4285922050*m + 0.4505937099*s,
+          0.0259040371*l + 0.7827717662*m - 0.8086757660*s];
+}
+// error split into lightness (weighted by level), chroma (vividness) and hue; ΔE = hypot of the three
+function comps(t, p) {
+  const [L1, a1, b1] = oklab(hsl2rgb(t)), [L2, a2, b2] = oklab(hsl2rgb(p));
+  const dC = Math.hypot(a2, b2) - Math.hypot(a1, b1);
+  return {dL: (L2 - L1) * LV().wL, dC, dH: Math.sqrt(Math.max(0, (a2 - a1) ** 2 + (b2 - b1) ** 2 - dC ** 2))};
+}
+const dE = (t, p) => { if (!p) return Infinity; const c = comps(t, p); return Math.hypot(c.dL, c.dC, c.dH); };
+const accuracy = d => Math.round(100 * Math.max(0, 1 - d / K()) ** P());
+// every +10% accuracy doubles the points: 50% ≈ 64, 70% ≈ 256, 90% ≈ 1024, 100% = 2048
+const points = acc => acc ? Math.round(2 * 2 ** (acc / 10)) : 0;
+// Rush only: full points within 2s, sliding to half at 10s+
+const speedFactor = ms => mode === 'rush' ? Math.min(1, Math.max(.5, 1 - .5 * (ms / 1000 - 2) / 8)) : 1;
+const randTarget = () => ({h: Math.random() * 360, s: 0.4 + Math.random() * 0.6, l: LV().lo + Math.random() * (LV().hi - LV().lo)});
+console.assert(accuracy(dE({h: 10, s: .5, l: .5}, {h: 10, s: .5, l: .5})) === 100 && points(100) === 2048, 'perfect pick');
+
+// ---- feedback
+const HUES = [[15, 'red'], [45, 'orange'], [70, 'yellow'], [160, 'green'], [195, 'cyan'], [255, 'blue'], [290, 'purple'], [335, 'pink'], [361, 'red']];
+const hueName = h => HUES.find(([max]) => h < max)[1];
+function tip(t, p) {
+  if (!p) return ['clock', "Time's up"];
+  const {dL, dC, dH} = comps(t, p), worst = Math.max(Math.abs(dL), Math.abs(dC), dH);
+  if (worst < 0.03) return ['check', 'Spot on'];
+  if (worst === dH) return ['hue', hueName(t.h) === hueName(p.h) ? 'Hue slightly off' : `It was ${hueName(t.h)}`];
+  if (worst === Math.abs(dL)) return dL > 0 ? ['sun', 'Too light'] : ['moon', 'Too dark'];
+  return ['drop', dC > 0 ? 'Too vivid' : 'Too dull'];
+}
+const verdict = a => a >= 90 ? 'Perfect' : a >= 70 ? 'Great' : a >= 40 ? 'Close' : a > 0 ? 'Not quite' : 'Missed';
+const PARTS = () => LV().fixedL ? ['hue', 'vivid'] : ['hue', 'vivid', 'light'];
+const PART_NAME = {hue: 'Hue', vivid: 'Vividness', light: 'Lightness'};
+
+// ---- history (this browser only)
+const loadGames = () => { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch { return []; } };
+const saveGame = g => { try { localStorage.setItem(STORE, JSON.stringify([g, ...loadGames()].slice(0, 200))); } catch {} };
+
+// ---- game state
+let phase = 'idle', round = 0, rounds = [], target = null, pick = null, pickStart = 0, gameStart = 0;
+let timeout, interval, rushTimeout, rushInterval, rushOver = false;
+const total = () => rounds.reduce((s, r) => s + r.pts, 0);
+const no = n => 'No. ' + String(n).padStart(2, '0');
+const avg = (list, key) => list.length ? Math.round(list.reduce((s, r) => s + r[key], 0) / list.length) : 0;
+const when = iso => new Date(iso).toLocaleString([], {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
+
+// score pill rolls up from the shown value to the new total
+let shownTotal = 0, totalRaf;
+function setTotal(v) {
+  cancelAnimationFrame(totalRaf);
+  const from = shownTotal, t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / 600);
+    shownTotal = Math.round(from + (v - from) * (1 - (1 - k) ** 3));
+    $('total').textContent = shownTotal.toLocaleString();
+    if (k < 1) totalRaf = requestAnimationFrame(step);
+  };
+  totalRaf = requestAnimationFrame(step);
+}
+function show(id) {
+  phase = id;
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
+  $('hud').hidden = !['count', 'memorize', 'pick', 'result'].includes(id);
+  $('hud').style.visibility = id === 'count' ? 'hidden' : ''; // keeps its space so the countdown sits where the chip will
+  $('dots').innerHTML = mode === 'rush' ? no(round)
+    : Array.from({length: ROUNDS}, (_, i) => `<i class="${i === round - 1 ? 'now' : i < rounds.length ? 'done' : ''}"></i>`).join('');
+  setTotal(total());
+  if (id === 'idle') renderModes();
+  renderDev();
+}
+const after = (secs, fn) => { clearTimeout(timeout); timeout = setTimeout(fn, secs * 1000); };
+const clearTimers = () => { clearTimeout(timeout); clearInterval(interval); clearTimeout(rushTimeout); clearInterval(rushInterval); };
+// shrink the HUD bar from full to empty over `secs`
+function runBar(secs) {
+  const el = $('bar');
+  el.style.transition = 'none'; el.style.width = '100%'; el.offsetWidth;
+  el.style.transition = `width ${secs}s linear`; el.style.width = '0%';
+}
+// Classic: HUD bar + clock count down each phase
+function phaseTimer(secs, showClock, onEnd) {
+  const end = Date.now() + secs * 1000;
+  runBar(secs); clearInterval(interval);
+  const tick = () => { const left = Math.ceil((end - Date.now()) / 1000); $('clock').textContent = showClock && left > 0 ? left + 's' : ''; };
+  tick(); interval = setInterval(tick, 100);
+  after(secs, () => { clearInterval(interval); onEnd(); });
+}
+
+// 3 · 2 · 1, then the game (and the Rush clock) begins
+function start() {
+  clearTimers();
+  round = 0; rounds = []; rushOver = false; shownTotal = 0;
+  $('clockPill').classList.remove('warn');
+  show('count');
+  const el = $('bar'); el.style.transition = 'none'; el.style.width = '100%';
+  $('clock').textContent = mode === 'rush' ? RUSH_SECS + 's' : '';
+  let n = 3;
+  const step = () => { if (!n) return begin(); $('countNum').innerHTML = `<span>${n--}</span>`; after(0.8, step); };
+  step();
+}
+function begin() {
+  gameStart = Date.now();
+  // Rush: one 60s clock from Start that never pauses; the HUD shows only that clock
+  if (mode === 'rush') {
+    const end = gameStart + RUSH_SECS * 1000;
+    runBar(RUSH_SECS);
+    const tick = () => { const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); $('clock').textContent = left + 's'; $('clockPill').classList.toggle('warn', left <= 10); };
+    tick(); rushInterval = setInterval(tick, 100);
+    rushTimeout = setTimeout(endRush, RUSH_SECS * 1000);
+  }
+  nextRound();
+}
+function endRush() {
+  rushOver = true;
+  clearInterval(rushInterval);
+  if (phase === 'result') return; // let the result finish; nextRound() then ends the game
+  clearTimers();
+  if (phase === 'pick' && pick) recordRound(); // a picked color still counts when time runs out
+  finish();
+}
+function nextRound() {
+  if (mode === 'classic' ? round >= ROUNDS : rushOver) return finish();
+  round++; target = randTarget(); pick = null;
+  $('light').value = LV().fixedL ? Math.round(target.l * 100) : 50;
+  $('target').style.background = css(target);
+  $('capNo').textContent = no(round);
+  show('memorize');
+  if (mode === 'rush') after(MEM(), startPick); else phaseTimer(MEM(), true, startPick);
+}
+function startPick() {
+  show('pick'); $('light').hidden = !!LV().fixedL; drawWheel(); updatePick();
+  pickStart = Date.now();
+  if (mode === 'rush') clearTimeout(timeout); else phaseTimer(PICK_SECS, true, submit);
+}
+function recordRound() {
+  const ms = Date.now() - pickStart;
+  const acc = accuracy(dE(target, pick)), c = pick && comps(target, pick), sf = speedFactor(ms);
+  const r = {target, pick, acc, ms, sf, pts: Math.round(points(acc) * sf),
+    hue: c ? accuracy(c.dH) : 0, vivid: c ? accuracy(Math.abs(c.dC)) : 0, light: c ? accuracy(Math.abs(c.dL)) : 0};
+  rounds.push(r);
+  return r;
+}
+// Hue / Vividness / Lightness bars; 90%+ lights up
+const breakdownHTML = v => PARTS().map(k => `<div class="${v[k] >= 90 ? 'good' : ''}">
+  <div class="row"><span>${PART_NAME[k]}</span><span>${v[k]}%</span></div><div class="track"><span style="width:${v[k]}%"></span></div></div>`).join('');
+function submit() {
+  const r = recordRound(), {acc, sf} = r;
+  const [icon, text] = tip(target, pick);
+  $('split').style.background = `linear-gradient(90deg, ${css(target)} 50%, ${css(pick)} 50%)`;
+  $('pct').textContent = acc + '%';
+  $('verdict').textContent = verdict(acc);
+  $('gain').textContent = '+' + r.pts.toLocaleString();
+  $('speed').textContent = sf < 1 ? `speed ×${sf.toFixed(1)}` : '';
+  $('tip').innerHTML = svg(ICONS[icon]) + `<span>${text}</span>`;
+  $('breakdown').innerHTML = breakdownHTML(r);
+  $('popper').innerHTML = acc >= 70 ? `<span class="popper">${PARTY}</span>` : '';
+  if (acc >= 70) confetti();
+  show('result');
+  // the result stays up exactly as long as the color was shown
+  if (mode === 'rush') after(MEM(), nextRound); else phaseTimer(MEM(), false, nextRound);
+}
+function finish() {
+  clearTimers();
+  const avgAcc = avg(rounds, 'acc'), avgMs = avg(rounds, 'ms'), parts = {hue: avg(rounds, 'hue'), vivid: avg(rounds, 'vivid'), light: avg(rounds, 'light')};
+  const weakest = PARTS().reduce((a, b) => parts[b] < parts[a] ? b : a);
+  if (rounds.length) saveGame({mode, level, playedAt: new Date().toISOString(), total: total(), avgAcc, avgMs, ...parts, weakest,
+    durationMs: Date.now() - gameStart, rounds: rounds.map(r => ({...r}))});
+  $('doneTotal').textContent = total().toLocaleString();
+  $('doneAcc').textContent = avgAcc + '%';
+  $('doneTime').textContent = (avgMs / 1000).toFixed(1) + 's';
+  $('doneBreakdown').innerHTML = breakdownHTML(parts);
+  $('pairs').innerHTML = rounds.map(r => `<span class="pair"><span style="background:${css(r.target)}"></span><span style="background:${css(r.pick)}"></span></span>`).join('');
+  show('done');
+}
+function showGames() {
+  const games = loadGames();
+  $('gamesBody').innerHTML = !games.length ? '<div class="empty">No games yet</div>' :
+    `<ul class="games">${games.map(g => `<li>
+       <span>${MODES[g.mode].name} · ${LEVELS[g.level].name}</span><span class="pts">${g.total.toLocaleString()}</span>
+       <span class="meta">${when(g.playedAt)} · weakest: ${PART_NAME[g.weakest].toLowerCase()}</span><span class="meta" style="text-align:right">${g.avgAcc}% · ${g.rounds.length} colors</span>
+     </li>`).join('')}</ul>`;
+  show('games');
+}
+function confetti() {
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('i');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = `hsl(${Math.random() * 360} 80% 60%)`;
+    c.style.animationDelay = Math.random() * 0.4 + 's';
+    $('game').append(c); setTimeout(() => c.remove(), 2400);
+  }
+}
+
+// ---- step 1: mode · step 2: level + top scores (this browser only for now)
+function renderModes() {
+  $('modes').innerHTML = Object.entries(MODES).map(([k, m]) => `<button class="mode" data-v="${k}" style="--c:${m.color};--d:${m.dark}">
+    ${svg(ICONS[m.icon], 48)}<b>${m.name}</b><span>${m.hint}</span></button>`).join('');
+}
+function renderLevel() {
+  $('toModes').innerHTML = svg(ICONS.back, 16) + 'Modes';
+  const m = MODES[mode], badge = $('modeBadge');
+  badge.style.cssText = `--c:${m.color};--d:${m.dark}`; badge.innerHTML = svg(ICONS[m.icon], 14) + m.name;
+  $('levels').innerHTML = Object.entries(LEVELS).map(([k, L]) =>
+    `<button class="level ${k === level ? 'on' : ''}" data-v="${k}" role="tab" aria-selected="${k === level}">${L.name}</button>`).join('');
+  const top = loadGames().filter(g => g.mode === mode && g.level === level).sort((a, b) => b.total - a.total).slice(0, BOARD_ROWS);
+  $('boardTitle').textContent = `Top scores · ${LV().name}`;
+  // always BOARD_ROWS rows, empty spots as a dash, so switching levels never shifts the layout
+  $('board').innerHTML = Array.from({length: BOARD_ROWS}, (_, i) => { const g = top[i];
+    return g ? `<li><span class="meta">${i + 1}</span><span>${g.total.toLocaleString()} <span class="meta">${g.avgAcc}%</span></span><span class="meta">${when(g.playedAt)}</span></li>`
+             : `<li><span class="meta">${i + 1}</span><span class="meta">—</span><span></span></li>`; }).join('');
+}
+$('modes').onclick = e => { const b = e.target.closest('.mode'); if (b) { mode = b.dataset.v; renderLevel(); show('level'); } };
+$('levels').onclick = e => { const b = e.target.closest('.level'); if (b) { level = b.dataset.v; renderLevel(); renderSim(); } };
+$('toModes').onclick = $('toMenu').onclick = $('back').onclick = () => show('idle');
+$('start').onclick = start; $('again').onclick = start; $('submit').onclick = submit;
+$('openGames').onclick = showGames; $('doneGames').onclick = showGames;
+$('fan').innerHTML = [1, 2, 3].map(n => `<div class="chip"><div class="chip-color" style="background:${css(randTarget())}"></div><div class="chip-cap"><span>${no(n)}</span></div></div>`).join('');
+
+// ---- wheel: angle = hue, distance from center = saturation, slider = lightness (Easy: fixed to the target's)
+const cv = $('wheel'), ctx = cv.getContext('2d'), R = cv.width / 2;
+const curL = () => LV().fixedL ? target.l : +$('light').value / 100;
+function drawWheel() {
+  const img = ctx.createImageData(cv.width, cv.height), l = curL();
+  for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
+    const dx = x - R, dy = y - R, r = Math.hypot(dx, dy) / R;
+    if (r > 1) continue;
+    img.data.set([...hsl2rgb({h: (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, s: r, l}), 255], (y * cv.width + x) * 4);
+  }
+  ctx.putImageData(img, 0, 0);
+  if (pick) {
+    const a = pick.h * Math.PI / 180;
+    ctx.beginPath(); ctx.arc(R + Math.cos(a) * pick.s * R, R + Math.sin(a) * pick.s * R, 10, 0, 7);
+    ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#141415'; ctx.stroke();
+  }
+}
+function updatePick() {
+  const mid = pick ? css({...pick, l: 0.5}) : '#85858b';
+  $('light').style.background = `linear-gradient(90deg, #000, ${mid}, #fff)`;
+  $('preview').style.background = css(pick);
+  $('submit').disabled = !pick;
+}
+function pickAt(e) {
+  const b = cv.getBoundingClientRect(), sc = cv.width / b.width;
+  const dx = (e.clientX - b.left) * sc - R, dy = (e.clientY - b.top) * sc - R;
+  pick = {h: (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, s: Math.min(1, Math.hypot(dx, dy) / R), l: curL()};
+  drawWheel(); updatePick();
+}
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pickAt(e); });
+cv.addEventListener('pointermove', e => { if (cv.hasPointerCapture(e.pointerId)) pickAt(e); });
+$('light').oninput = () => { if (pick) pick.l = curL(); drawWheel(); updatePick(); };
+
+// ---- dev panel (#dev): knobs, curve, per-round table, spam simulation
+const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+const clamp = v => Math.min(1, Math.max(0, v));
+const noisy = (t, hs, ss, ls) => ({h: (t.h + gauss() * hs + 360) % 360, s: clamp(t.s + gauss() * ss), l: LV().fixedL ? t.l : clamp(t.l + gauss() * ls)});
+const STRATS = [
+  ['Spam: random click', t => ({h: Math.random() * 360, s: Math.sqrt(Math.random()), l: LV().fixedL ? t.l : 0.5})],
+  ['Spam: always mid grey', t => ({h: 0, s: 0, l: LV().fixedL ? t.l : 0.5})],
+  ['OK memory (±25° hue, ±.15 sat, ±.1 light)', t => noisy(t, 25, .15, .1)],
+  ['Great memory (±10°, ±.06, ±.04)', t => noisy(t, 10, .06, .04)],
+];
+function renderSim() {
+  if (!document.body.classList.contains('dev')) return;
+  const N = 2000;
+  $('sim').innerHTML = '<tr><th style="text-align:left">Strategy</th><th>avg acc</th><th>avg pts / game</th></tr>' +
+    STRATS.map(([name, pickFn]) => {
+      let acc = 0, pts = 0;
+      for (let i = 0; i < N * ROUNDS; i++) { const t = randTarget(), a = accuracy(dE(t, pickFn(t))); acc += a; pts += points(a); }
+      return `<tr><td style="text-align:left">${name}</td><td>${Math.round(acc / N / ROUNDS)}%</td><td>${Math.round(pts / N).toLocaleString()}</td></tr>`;
+    }).join('');
+}
+function renderDev() {
+  $('kv').textContent = K(); $('pv').textContent = P(); $('mv').textContent = MEM();
+  $('curve').textContent = 'ΔE → acc  ' + [0.02, 0.05, 0.1, 0.15, 0.2, 0.3].map(d => `${d}→${accuracy(d)}%`).join('  ');
+  $('hist').innerHTML = '<tr><th>#</th><th>target</th><th>pick</th><th>acc</th><th>H/V/L</th><th>s</th><th>pts</th></tr>' +
+    rounds.map((r, i) => `<tr><td>${i + 1}</td><td><span class="sw" style="background:${css(r.target)}"></span></td><td><span class="sw" style="background:${css(r.pick)}"></span></td><td>${r.acc}%</td><td>${r.hue}/${r.vivid}/${r.light}</td><td>${(r.ms / 1000).toFixed(1)}</td><td>${r.pts}</td></tr>`).join('');
+}
+['k', 'p'].forEach(id => $(id).oninput = () => { renderDev(); renderSim(); });
+$('mem').oninput = renderDev;
+renderModes(); renderDev(); renderSim();
+</script>
+</body></html>
