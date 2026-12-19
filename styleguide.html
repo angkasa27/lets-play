@@ -4,20 +4,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Color Recall · Style guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..700&display=swap" rel="stylesheet">
 <style>
 /* layout for this page only */
 .sg{width:100%;max-width:720px}
 .sg h1{margin:0 0 8px}
 .sg section{padding:32px 0;border-bottom:1px solid var(--line)}
 .sg h2{margin-bottom:4px}
-.sg .rule{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:20px;line-height:20px}
+.sg .rule{font-size:12px;color:var(--muted);margin-bottom:20px;line-height:20px}
 .sg .row{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
 .sg .demo{width:320px;max-width:100%}
 .sg .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
 .sg .sw-tile{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .sg .sw-tile div{height:56px}
-.sg .sw-tile span{display:block;padding:8px 12px;font-family:var(--mono);font-size:12px;color:var(--text2)}
+.sg .sw-tile span{display:block;padding:8px 12px;font-size:12px;color:var(--text2)}
 .sg .type div{margin-bottom:12px}
 </style></head><body>
 <main class="sg">
@@ -32,12 +32,12 @@
 
   <section class="type">
     <h2>Type</h2>
-    <div class="rule">Space Grotesk for the interface (400 / 500, 600 for button labels). JetBrains Mono for numbers, timers and captions. Sentence case, no exclamation marks.</div>
+    <div class="rule">Rubik for everything (400 / 500, 600 for button labels), tabular figures so numbers never jitter. No mono. Sentence case, no exclamation marks.</div>
     <div style="font-size:56px;font-weight:500;letter-spacing:-.03em;line-height:1">2,431</div>
     <div style="font-size:32px;font-weight:500">Color Recall</div>
     <div style="font-size:20px;font-weight:500">My games</div>
     <div style="font-size:15px;color:var(--text2)">Remember it. Find it.</div>
-    <div style="font-family:var(--mono);font-size:12px;color:var(--muted)">No. 03 · 72% accuracy</div>
+    <div style="font-size:12px;color:var(--muted)">No. 03 · 72% accuracy</div>
   </section>
 
   <section>
@@ -48,7 +48,7 @@
 
   <section>
     <h2>Mode button <code>.mode</code></h2>
-    <div class="rule">Big square 3D key. Set --c (face) and --d (edge). Icon 48, name, one short mono hint. No scores on it.</div>
+    <div class="rule">Big square 3D key. Set --c (face) and --d (edge). Icon 48, name, one short hint. No scores on it.</div>
     <div class="modes demo" style="margin-top:0">
       <button class="mode" style="--c:#4fc1b0;--d:#2f8a7d"><span data-icon="target" data-size="48"></span><b>Classic</b><span>10 colors</span></button>
       <button class="mode" style="--c:#ff9a4d;--d:#c4651f"><span data-icon="zap" data-size="48"></span><b>Rush</b><span>60 seconds</span></button>
@@ -75,7 +75,7 @@
 
   <section>
     <h2>Paint chip <code>.chip</code></h2>
-    <div class="rule">The signature. Every color the player judges sits on a chip with a light mono caption strip. Same 240px color height on memorize and result.</div>
+    <div class="rule">The signature. Every color the player judges sits on a chip with a light caption strip. Same 240px color height on memorize and result.</div>
     <div class="row" style="align-items:flex-start">
       <div class="chip demo" style="width:240px"><div class="chip-color" style="background:rgb(64,145,210)"></div><div class="chip-cap"><span>No. 03</span><span>Remember</span></div></div>
       <div class="chip demo" style="width:240px"><div class="chip-color" style="background:linear-gradient(90deg,rgb(64,145,210) 50%,rgb(90,120,215) 50%)"></div><div class="chip-cap"><span>Target</span><span>You</span></div></div>

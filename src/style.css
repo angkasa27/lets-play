@@ -1,8 +1,8 @@
 /* neutral graphite on purpose: a tinted background shifts how the target color is perceived */
 :root{--bg:#141415;--raised:#232325;--raised2:#2e2e31;--line:rgba(237,237,237,.08);--text:#ededed;--text2:#a1a1a6;--muted:#85858b;
-  --chip:#ececec;--chip-ink:#3a3a3c;--accent:#ff5fa2;--ease:cubic-bezier(.22,1,.36,1);--mono:'JetBrains Mono',ui-monospace,monospace}
+  --chip:#ececec;--chip-ink:#3a3a3c;--accent:#ff5fa2;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
-body{font-family:'Space Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--text);margin:0;min-height:100vh;
+body{font-family:'Rubik',system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--text);margin:0;min-height:100vh;
   display:flex;gap:48px;flex-wrap:wrap;justify-content:center;align-items:flex-start;padding:24px 16px}
 /* phone-height column: things to look at stack from the top, the .deck of controls sits at the bottom under the thumb */
 #game{width:320px;max-width:100%;position:relative;display:flex;flex-direction:column;min-height:min(calc(100dvh - 48px),760px)}
@@ -34,7 +34,7 @@ p{color:var(--text2);margin:0;font-size:15px}
 .mode:active{transform:translateY(4px);box-shadow:0 2px 0 var(--d)}
 .mode svg{margin-bottom:8px}
 .mode b{font-size:20px;font-weight:600}
-.mode span{font-family:var(--mono);font-size:12px;opacity:.75}
+.mode span{font-size:12px;opacity:.75}
 /* step 2: level list + top scores */
 .stephead{display:flex;margin-bottom:16px}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border-radius:999px;font-size:13px;font-weight:500;color:#141415;background:var(--c)}
@@ -48,12 +48,12 @@ p{color:var(--text2);margin:0;font-size:15px}
 .board-title{font-size:14px;color:var(--text2);margin:24px 0 4px;text-align:left}
 .board{list-style:none;margin:0;padding:0;text-align:left;font-variant-numeric:tabular-nums}
 .board li{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;height:40px;border-bottom:1px solid var(--line);font-size:15px}
-.board .meta{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.board .meta{font-size:12px;color:var(--muted)}
 
 /* HUD: bar, then clock · dots · score */
 .bar{height:4px;border-radius:2px;background:var(--raised);overflow:hidden}
 .bar div{height:100%;background:var(--accent);width:100%}
-.hudrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:12px 0 24px;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+.hudrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:12px 0 24px;font-size:14px;font-variant-numeric:tabular-nums}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--raised);color:var(--text);transition:background-color 180ms var(--ease),color 180ms var(--ease)}
 .pill svg{color:var(--muted)}.scorep svg{color:var(--accent)}
 .clockp{justify-self:start}.scorep{justify-self:end}
@@ -62,10 +62,10 @@ p{color:var(--text2);margin:0;font-size:15px}
 .dots{display:flex;gap:6px;color:var(--text2)}.dots i{width:8px;height:8px;border-radius:50%;background:var(--raised)}
 .dots i.done{background:var(--muted)}.dots i.now{background:var(--accent)}
 
-/* signature: every swatch is a paint chip with a mono caption strip */
+/* signature: every swatch is a paint chip with a caption strip */
 .chip{border-radius:12px;overflow:hidden;background:var(--chip);text-align:left}
 .chip-color{height:240px}
-.chip-cap{display:flex;justify-content:space-between;padding:8px 12px;font-family:var(--mono);font-size:12px;color:var(--chip-ink)}
+.chip-cap{display:flex;justify-content:space-between;padding:8px 12px;font-size:12px;color:var(--chip-ink)}
 
 /* idle: a fanned stack of chips */
 .fan{position:relative;height:148px;margin-top:auto} /* auto: centers fan + title above the deck */
@@ -91,13 +91,13 @@ canvas{display:block;width:232px;border-radius:50%;cursor:crosshair;touch-action
 /* result */
 .pct{font-size:56px;font-weight:500;line-height:1;margin-top:20px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .verdict{display:flex;justify-content:center;align-items:baseline;gap:12px;margin-top:8px;font-size:18px}
-.gain{font-family:var(--mono);font-size:16px;color:var(--accent)}
-.speed{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.gain{font-size:16px;color:var(--accent)}
+.speed{font-size:12px;color:var(--muted)}
 .tip{display:inline-flex;align-self:center;align-items:center;gap:8px;margin-top:12px;min-height:20px;font-size:15px;color:var(--text2)}
 .tip svg{color:var(--muted)}
 .breakdown{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px;margin-top:16px;text-align:left}
 .breakdown div{font-size:12px;color:var(--muted)}
-.breakdown .row{display:flex;justify-content:space-between;font-family:var(--mono)}
+.breakdown .row{display:flex;justify-content:space-between}
 .breakdown .track{height:4px;border-radius:2px;background:var(--raised);margin-top:4px;overflow:hidden}
 .breakdown .track span{display:block;height:100%;background:var(--muted)}
 .breakdown .good{color:var(--text)}.breakdown .good .track span{background:var(--accent)}
@@ -108,11 +108,11 @@ canvas{display:block;width:232px;border-radius:50%;cursor:crosshair;touch-action
 
 /* done */
 .big{font-size:56px;font-weight:500;line-height:1;margin-top:32px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.sub{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:8px;line-height:20px}
+.sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:20px}
 .stats{display:grid;grid-template-columns:1fr 1fr;margin-top:32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .stats div{display:flex;flex-direction:column;gap:4px;padding:16px 0}.stats div+div{border-left:1px solid var(--line)}
 .stats b{font-size:28px;font-weight:500;font-variant-numeric:tabular-nums}
-.stats span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.stats span{font-size:12px;color:var(--muted)}
 #doneBreakdown{margin-top:24px}
 .pairs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:24px 0 32px}
 .pair{display:flex;height:40px;border-radius:6px;overflow:hidden}.pair span{flex:1}
@@ -120,15 +120,15 @@ canvas{display:block;width:232px;border-radius:50%;cursor:crosshair;touch-action
 /* my games */
 .games-sum{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px}
 .games-sum b{display:block;font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
-.games-sum span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.games-sum span{font-size:12px;color:var(--muted)}
 .games{list-style:none;margin:16px 0 0;padding:0;text-align:left}
 .games li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.games .meta{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.games .meta{font-size:12px;color:var(--muted)}
 .games .pts{text-align:right;font-variant-numeric:tabular-nums}
 .empty{color:var(--muted);margin-top:32px;font-size:14px}
 
 /* dev panel (#dev only) */
 body:not(.dev) #side{display:none}
 #side{width:400px;max-width:100%;font-size:13px;color:var(--text2)}#side h3{font-size:14px;font-weight:500;color:var(--text);margin:24px 0 8px}#side input{width:100%}
-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12px}td,th{padding:4px 8px;text-align:right;font-weight:400;border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:4px 8px;text-align:right;font-weight:400;border-bottom:1px solid var(--line)}
 .sw{width:28px;height:16px;border-radius:4px;display:inline-block;vertical-align:middle}
