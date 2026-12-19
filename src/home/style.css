@@ -1,0 +1,12 @@
+/* collection page: small title, the slide centered, round keys (and Play) at the bottom */
+.small-title{font-size:15px;font-weight:600;color:var(--text2)}
+.screen{touch-action:pan-y}                       /* horizontal swipes flip slides */
+.view{margin-top:auto;display:flex;flex-direction:column}   /* auto above and below (the deck): the slide sits centered */
+.view.in{animation:view-in 300ms var(--ease)}
+@keyframes view-in{from{opacity:0;transform:scale(.97)}}
+#cardArt{display:flex;align-items:center;justify-content:center;color:#141415}
+#name{margin-top:20px}#tagline{margin-top:4px}
+#best{font-size:13px;color:var(--muted);margin-top:8px}
+#soonView h1{font-size:44px;margin:0 0 8px}
+.deckrow{justify-content:space-between}           /* on Coming soon, Play is gone: the round keys stay at the edges */
+#next svg{transform:scaleX(-1)}

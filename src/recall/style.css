@@ -1,0 +1,73 @@
+/* Color Recall only: memorize ring, pick, result, done, dev panel. Shared look lives in ../ui/style.css */
+
+/* memorize: countdown ring, same 232px footprint as the wheel */
+.ring{position:relative;width:232px;aspect-ratio:1;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke:var(--raised);stroke-width:4}
+#ringArc{stroke:var(--accent);stroke-dasharray:100;stroke-linecap:round}
+.ring b{font-size:88px;font-weight:500;line-height:1}.ring span{font-size:14px;color:var(--text2)}
+.lt-space{width:12px;flex:none}
+
+/* 3 · 2 · 1 before the first color, same footprint as the chip */
+.countdown{height:272px;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:500;font-variant-numeric:tabular-nums}
+.countdown span{animation:count-in 300ms var(--ease)}
+@keyframes count-in{from{opacity:0;transform:scale(.6)}}
+
+/* pick */
+.pickrow{display:flex;align-items:center;justify-content:center;gap:20px;margin-bottom:24px}
+canvas{display:block;width:232px;border-radius:50%;cursor:crosshair;touch-action:none}
+/* vertical: dark at the bottom, light at the top */
+#light{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:none;appearance:none;width:12px;height:232px;border-radius:6px;margin:0}
+#light::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--bg)}
+#light::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--bg)}
+
+/* result: cards fan out (You right, Target from behind to the left), then the score fades in and counts up */
+.result-cards{position:relative;height:264px}
+.result-cards .chip{position:absolute;left:50%;top:0;margin-left:-92px}
+#cardTarget{transform:translateX(-68px) rotate(-4deg)}#cardYou{transform:translateX(68px) rotate(4deg)}
+#cardTarget,#cardYou{animation:card-home 480ms var(--ease) both} /* both cards fan out together */
+@keyframes card-home{from{transform:none}}
+.rise{animation:rise 360ms var(--ease) var(--d,0ms) both}
+@keyframes rise{from{opacity:0}}
+.bigbars{margin-top:20px;text-align:left}
+.bb{margin-top:10px;animation:rise 360ms var(--ease) var(--d) both}
+.bb>div:first-child{display:flex;justify-content:space-between;font-size:15px;color:var(--text2)}
+.bb .track{height:8px;border-radius:4px;background:var(--raised);margin-top:6px;overflow:hidden}
+.bb .track span{display:block;height:100%;border-radius:inherit;background:var(--muted);animation:grow 600ms var(--ease) var(--d) both}
+@keyframes grow{from{width:0}}
+.bb.good>div:first-child{color:var(--text)}.bb.good .track span{background:var(--accent)}
+@media (prefers-reduced-motion:reduce){#s-result *{animation:none!important}}
+
+.pct{font-size:56px;font-weight:500;line-height:1;margin-top:20px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.verdict{display:flex;justify-content:center;align-items:baseline;gap:12px;margin-top:8px;font-size:18px}
+.gain{font-size:16px;color:var(--accent)}
+.speed{font-size:12px;color:var(--muted)}
+.tip{display:inline-flex;align-self:center;align-items:center;gap:8px;margin-top:12px;min-height:20px;font-size:15px;color:var(--text2)}
+.tip svg{color:var(--muted)}
+.breakdown{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px;margin-top:16px;text-align:left}
+.breakdown div{font-size:12px;color:var(--muted)}
+.breakdown .row{display:flex;justify-content:space-between}
+.breakdown .track{height:4px;border-radius:2px;background:var(--raised);margin-top:4px;overflow:hidden}
+.breakdown .track span{display:block;height:100%;border-radius:inherit;background:var(--muted)}
+.breakdown .good{color:var(--text)}.breakdown .good .track span{background:var(--accent)}
+.popper{position:absolute;top:-16px;right:-12px;animation:pop 300ms var(--ease) 700ms both}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-20deg)}}
+.confetti{position:absolute;top:-8px;width:8px;height:12px;border-radius:2px;animation:fall 1.8s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(640px) rotate(540deg);opacity:0}}
+
+/* done */
+.big{font-size:56px;font-weight:500;line-height:1;margin-top:32px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:20px}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{display:flex;flex-direction:column;gap:4px;padding:16px 0}.stats div+div{border-left:1px solid var(--line)}
+.stats b{font-size:28px;font-weight:500;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:var(--muted)}
+#doneBreakdown{margin-top:24px}
+.pairs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:24px 0 32px}
+.pair{display:flex;height:40px;border-radius:6px;overflow:hidden}.pair span{flex:1}
+
+/* dev panel (#dev only) */
+body:not(.dev) #side{display:none}
+#side{width:400px;max-width:100%;font-size:13px;color:var(--text2)}#side h3{font-size:14px;font-weight:500;color:var(--text);margin:24px 0 8px}#side input{width:100%}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:4px 8px;text-align:right;font-weight:400;border-bottom:1px solid var(--line)}
+.sw{width:28px;height:16px;border-radius:4px;display:inline-block;vertical-align:middle}

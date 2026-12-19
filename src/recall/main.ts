@@ -1,8 +1,9 @@
 // Game flow and screens: menu → level → 3·2·1 → (memorize → pick → result)× → done.
+import '../ui/style.css';
 import './style.css';
 import { type HSL, css, hsl2rgb } from './color';
 import { LEVELS, type LevelId, type ModeId, type Part, PART_NAMES, partsFor, randomTarget, scoreRound, tip, verdict } from './scoring';
-import { type IconName, PARTY, svg } from './icons';
+import { type IconName, PARTY, svg } from '../ui/icons';
 import { type RoundRecord, loadGames, saveGame } from './storage';
 import { initDev, renderDev, renderSim } from './dev';
 
@@ -243,6 +244,8 @@ $('openGames').onclick = showGames; $('doneGames').onclick = showGames;
 // My games → Play: replay the last game's mode + level (default ones if there is no history)
 $('gamesPlay').onclick = () => { const last = loadGames()[0]; if (last) { mode = last.mode; level = last.level; } start(); };
 $('openGames').innerHTML = svg('history') + 'My games';
+$('toHub').innerHTML = svg('back');
+$('toHub').onclick = () => { location.href = new URL('../', location.href).href; }; // the collection page
 $('toModes').innerHTML = $('back').innerHTML = svg('back');
 $('toMenu').innerHTML = svg('home'); $('doneGames').innerHTML = svg('history');
 $('fan').innerHTML = [1, 2, 3].map(n => `<div class="chip"><div class="chip-color" style="background:${css(randomTarget(LV()))}"></div><div class="chip-cap"><span>${no(n)}</span></div></div>`).join('');

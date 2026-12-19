@@ -2,6 +2,7 @@
 :root{--bg:#141415;--raised:#232325;--raised2:#2e2e31;--line:rgba(237,237,237,.08);--text:#ededed;--text2:#a1a1a6;--muted:#85858b;
   --chip:#ececec;--chip-ink:#3a3a3c;--accent:#ff5fa2;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
+[hidden]{display:none!important} /* .key, .dots etc. set display, which would otherwise beat the hidden attribute */
 body{font-family:'Rubik',system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--text);margin:0;min-height:100vh;
   display:flex;gap:48px;flex-wrap:wrap;justify-content:center;align-items:flex-start;padding:24px 16px}
 /* phone-height column: things to look at stack from the top, the .deck of controls sits at the bottom under the thumb */
@@ -15,10 +16,12 @@ h1{margin:24px 0 8px;font-size:32px;font-weight:500;letter-spacing:-.01em}
 h2{margin:0;font-size:20px;font-weight:500}
 p{color:var(--text2);margin:0;font-size:15px}
 
-/* the Play button, kept as-is */
-.btn{font:inherit;font-size:18px;font-weight:700;padding:14px 32px;border-radius:999px;border:0;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 4px 0 #b83b74;transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b83b74}.btn:disabled{opacity:.4;cursor:default}
+/* the Play button, kept as-is; --btn / --btn-edge let a game bring its own color (default: the pink) */
+.btn{font:inherit;font-size:18px;font-weight:700;padding:14px 32px;border-radius:999px;border:0;background:var(--btn,var(--accent));color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--btn-edge,#b83b74);transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--btn-edge,#b83b74)}.btn:disabled{opacity:.4;cursor:default}
 .btn:focus-visible,.key:focus-visible,.mode:focus-visible,.level:focus-visible{outline:2px solid var(--text);outline-offset:4px}
+/* every bottom key (Play, gray keys, round keys) is the same 52px tall */
+.btn,.key{min-height:52px;white-space:nowrap}
 /* secondary actions: gray 3D key, same press as Play; never a bare text link */
 .key{font:inherit;font-size:15px;font-weight:600;color:var(--text);border:0;border-radius:999px;background:var(--raised2);box-shadow:0 4px 0 #1b1b1d;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
@@ -28,7 +31,7 @@ p{color:var(--text2);margin:0;font-size:15px}
 
 /* step 1: each mode is a big 3D square button, same press feel as Play */
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-#openGames{margin-top:16px}
+#homeRow{margin-top:16px}#openGames{flex:1}
 .mode{font:inherit;aspect-ratio:1;border:0;border-radius:20px;cursor:pointer;color:#141415;background:var(--c);box-shadow:0 6px 0 var(--d);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
 .mode:active{transform:translateY(4px);box-shadow:0 2px 0 var(--d)}
@@ -66,6 +69,8 @@ p{color:var(--text2);margin:0;font-size:15px}
 .chip{border-radius:12px;overflow:hidden;background:var(--chip);text-align:left}
 .chip-color{height:240px}
 .chip-cap{display:flex;justify-content:space-between;padding:8px 12px;font-size:12px;color:var(--chip-ink)}
+/* the big card: Recall's Memorize / Pick / Result, and each game on the collection page */
+.chip.tall{width:184px;align-self:center}.chip.tall .chip-color{height:220px}
 
 /* idle: a fanned stack of chips */
 .fan{position:relative;height:148px;margin-top:auto} /* auto: centers fan + title above the deck */
@@ -73,75 +78,6 @@ p{color:var(--text2);margin:0;font-size:15px}
 .fan .chip-color{height:104px}
 .fan .chip:nth-child(1){transform:translateX(-48px) rotate(-10deg)}
 .fan .chip:nth-child(3){transform:translateX(48px) rotate(10deg)}
-
-/* one card size on Memorize, Pick and Result, so the card you memorize becomes yours */
-.chip.tall{width:184px;align-self:center}.chip.tall .chip-color{height:220px}
-
-/* memorize: countdown ring, same 232px footprint as the wheel */
-.ring{position:relative;width:232px;aspect-ratio:1;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke:var(--raised);stroke-width:4}
-#ringArc{stroke:var(--accent);stroke-dasharray:100;stroke-linecap:round}
-.ring b{font-size:88px;font-weight:500;line-height:1}.ring span{font-size:14px;color:var(--text2)}
-.lt-space{width:12px;flex:none}
-
-/* 3 · 2 · 1 before the first color, same footprint as the chip */
-.countdown{height:272px;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:500;font-variant-numeric:tabular-nums}
-.countdown span{animation:count-in 300ms var(--ease)}
-@keyframes count-in{from{opacity:0;transform:scale(.6)}}
-
-/* pick */
-.pickrow{display:flex;align-items:center;justify-content:center;gap:20px;margin-bottom:24px}
-canvas{display:block;width:232px;border-radius:50%;cursor:crosshair;touch-action:none}
-/* vertical: dark at the bottom, light at the top */
-#light{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:none;appearance:none;width:12px;height:232px;border-radius:6px;margin:0}
-#light::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--bg)}
-#light::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--bg)}
-
-/* result: cards fan out (You right, Target from behind to the left), then the score fades in and counts up */
-.result-cards{position:relative;height:264px}
-.result-cards .chip{position:absolute;left:50%;top:0;margin-left:-92px}
-#cardTarget{transform:translateX(-68px) rotate(-4deg)}#cardYou{transform:translateX(68px) rotate(4deg)}
-#cardTarget,#cardYou{animation:card-home 480ms var(--ease) both} /* both cards fan out together */
-@keyframes card-home{from{transform:none}}
-.rise{animation:rise 360ms var(--ease) var(--d,0ms) both}
-@keyframes rise{from{opacity:0}}
-.bigbars{margin-top:20px;text-align:left}
-.bb{margin-top:10px;animation:rise 360ms var(--ease) var(--d) both}
-.bb>div:first-child{display:flex;justify-content:space-between;font-size:15px;color:var(--text2)}
-.bb .track{height:8px;border-radius:4px;background:var(--raised);margin-top:6px;overflow:hidden}
-.bb .track span{display:block;height:100%;border-radius:inherit;background:var(--muted);animation:grow 600ms var(--ease) var(--d) both}
-@keyframes grow{from{width:0}}
-.bb.good>div:first-child{color:var(--text)}.bb.good .track span{background:var(--accent)}
-@media (prefers-reduced-motion:reduce){#s-result *{animation:none!important}}
-
-.pct{font-size:56px;font-weight:500;line-height:1;margin-top:20px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.verdict{display:flex;justify-content:center;align-items:baseline;gap:12px;margin-top:8px;font-size:18px}
-.gain{font-size:16px;color:var(--accent)}
-.speed{font-size:12px;color:var(--muted)}
-.tip{display:inline-flex;align-self:center;align-items:center;gap:8px;margin-top:12px;min-height:20px;font-size:15px;color:var(--text2)}
-.tip svg{color:var(--muted)}
-.breakdown{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px;margin-top:16px;text-align:left}
-.breakdown div{font-size:12px;color:var(--muted)}
-.breakdown .row{display:flex;justify-content:space-between}
-.breakdown .track{height:4px;border-radius:2px;background:var(--raised);margin-top:4px;overflow:hidden}
-.breakdown .track span{display:block;height:100%;border-radius:inherit;background:var(--muted)}
-.breakdown .good{color:var(--text)}.breakdown .good .track span{background:var(--accent)}
-.popper{position:absolute;top:-16px;right:-12px;animation:pop 300ms var(--ease) 700ms both}
-@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-20deg)}}
-.confetti{position:absolute;top:-8px;width:8px;height:12px;border-radius:2px;animation:fall 1.8s ease-in forwards;pointer-events:none}
-@keyframes fall{to{transform:translateY(640px) rotate(540deg);opacity:0}}
-
-/* done */
-.big{font-size:56px;font-weight:500;line-height:1;margin-top:32px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:20px}
-.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.stats div{display:flex;flex-direction:column;gap:4px;padding:16px 0}.stats div+div{border-left:1px solid var(--line)}
-.stats b{font-size:28px;font-weight:500;font-variant-numeric:tabular-nums}
-.stats span{font-size:12px;color:var(--muted)}
-#doneBreakdown{margin-top:24px}
-.pairs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:24px 0 32px}
-.pair{display:flex;height:40px;border-radius:6px;overflow:hidden}.pair span{flex:1}
 
 /* my games */
 .games-sum{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px}
@@ -152,9 +88,3 @@ canvas{display:block;width:232px;border-radius:50%;cursor:crosshair;touch-action
 .games .meta{font-size:12px;color:var(--muted)}
 .games .pts{text-align:right;font-variant-numeric:tabular-nums}
 .empty{color:var(--muted);margin-top:32px;font-size:14px}
-
-/* dev panel (#dev only) */
-body:not(.dev) #side{display:none}
-#side{width:400px;max-width:100%;font-size:13px;color:var(--text2)}#side h3{font-size:14px;font-weight:500;color:var(--text);margin:24px 0 8px}#side input{width:100%}
-table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:4px 8px;text-align:right;font-weight:400;border-bottom:1px solid var(--line)}
-.sw{width:28px;height:16px;border-radius:4px;display:inline-block;vertical-align:middle}

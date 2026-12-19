@@ -1,5 +1,6 @@
 // Fills the style guide's icons and color swatches from the real code and CSS tokens.
 import './style.css';
+import '../recall/style.css'; // the guide also demos Recall's breakdown, stats and pairs
 import { ICONS, type IconName, svg } from './icons';
 
 document.querySelectorAll<HTMLElement>('[data-icon]').forEach(el => {
