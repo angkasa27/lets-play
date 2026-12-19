@@ -26,7 +26,7 @@ const LV = () => LEVELS[level];
 
 let phase: Phase = 'idle', round = 0, rounds: RoundRecord[] = [];
 let target: HSL = { h: 0, s: 0, l: 0.5 }, pick: HSL | null = null, pickStart = 0, gameStart = 0;
-let timeout = 0, interval = 0, rushTimeout = 0, rushInterval = 0, rushOver = false;
+let timeout = 0, interval = 0, rushTimeout = 0, rushInterval = 0, ringInterval = 0, rushOver = false;
 
 const total = () => rounds.reduce((s, r) => s + r.pts, 0);
 const no = (n: number) => 'No. ' + String(n).padStart(2, '0');
@@ -52,7 +52,7 @@ function show(id: Phase): void {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
   const hud = $('hud');
   hud.hidden = !['count', 'memorize', 'pick', 'result'].includes(id);
-  hud.style.visibility = id === 'count' ? 'hidden' : ''; // keeps its space so the countdown sits where the chip will
+  hud.style.visibility = id === 'count' || id === 'memorize' ? 'hidden' : ''; // keeps its space so the card never jumps; memorize is 'locked in'
   $('dots').innerHTML = mode === 'rush' ? no(round)
     : Array.from({ length: ROUNDS }, (_, i) => `<i class="${i === round - 1 ? 'now' : i < rounds.length ? 'done' : ''}"></i>`).join('');
   setTotal(total());
@@ -62,7 +62,25 @@ function show(id: Phase): void {
 
 // ---- timers
 const after = (secs: number, fn: () => void) => { clearTimeout(timeout); timeout = window.setTimeout(fn, secs * 1000); };
-const clearTimers = () => { clearTimeout(timeout); clearInterval(interval); clearTimeout(rushTimeout); clearInterval(rushInterval); };
+const clearTimers = () => { clearTimeout(timeout); clearInterval(interval); clearTimeout(rushTimeout); clearInterval(rushInterval); clearInterval(ringInterval); };
+// memorize ring: drains over `secs` while the big number counts down
+function runRing(secs: number): void {
+  const arc = $('ringArc'), end = Date.now() + secs * 1000;
+  arc.style.transition = 'none'; arc.style.strokeDashoffset = '0'; void arc.getBoundingClientRect();
+  arc.style.transition = `stroke-dashoffset ${secs}s linear`; arc.style.strokeDashoffset = '100';
+  const tick = () => { const left = Math.ceil((end - Date.now()) / 1000); $('ringNum').textContent = String(Math.max(1, left)); if (left <= 0) clearInterval(ringInterval); };
+  clearInterval(ringInterval); tick(); ringInterval = window.setInterval(tick, 100);
+}
+// rolls a number up from 0 once `delay` ms have passed
+function countUp(el: HTMLElement, to: number, fmt: (n: number) => string, delay: number): void {
+  const t0 = performance.now() + delay;
+  const step = (now: number) => {
+    const k = Math.min(1, Math.max(0, (now - t0) / 600));
+    el.textContent = fmt(Math.round(to * (1 - (1 - k) ** 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 // shrink the HUD bar from full to empty over `secs`
 function runBar(secs: number): void {
   const el = $('bar');
@@ -120,7 +138,8 @@ function nextRound(): void {
   light.value = String(LV().fixedL ? Math.round(target.l * 100) : 50);
   $('target').style.background = css(target);
   $('capNo').textContent = no(round);
-  show('memorize');
+  $('ltSpace').hidden = !!LV().fixedL; // Easy has no slider, so the wheel (and the ring) sit centered
+  show('memorize'); runRing(memorizeSecs);
   if (mode === 'rush') after(memorizeSecs, startPick); else phaseTimer(memorizeSecs, true, startPick);
 }
 function startPick(): void {
@@ -135,21 +154,27 @@ function recordRound(): RoundRecord {
   rounds.push(r);
   return r;
 }
-// Hue / Vividness / Lightness bars; 90%+ lights up
+// Result: big Hue / Vividness / Lightness bars that rise in one after another; 90%+ lights up
+const bigBarsHTML = (v: Record<Part, number>) => partsFor(LV()).map((k, i) => `<div class="bb ${v[k] >= 90 ? 'good' : ''}" style="--d:${750 + i * 80}ms">
+  <div><span>${PART_NAMES[k]}</span><span data-to="${v[k]}" data-d="${750 + i * 80}">0%</span></div><div class="track"><span style="width:${v[k]}%"></span></div></div>`).join('');
+// Done: compact bars; 90%+ lights up
 const breakdownHTML = (v: Record<Part, number>) => partsFor(LV()).map(k => `<div class="${v[k] >= 90 ? 'good' : ''}">
   <div class="row"><span>${PART_NAMES[k]}</span><span>${v[k]}%</span></div><div class="track"><span style="width:${v[k]}%"></span></div></div>`).join('');
 
 function submit(): void {
   const r = recordRound(), [icon, text] = tip(target, pick, LV());
-  $('split').style.background = `linear-gradient(90deg, ${css(target)} 50%, ${css(pick)} 50%)`;
-  $('pct').textContent = r.acc + '%';
+  $('resTarget').style.background = css(target); $('resYou').style.background = css(pick);
+  $('youNo').textContent = no(round);
+  countUp($('pct'), r.acc, n => n + '%', 450);
   $('verdict').textContent = verdict(r.acc);
-  $('gain').textContent = '+' + r.pts.toLocaleString();
+  countUp($('gain'), r.pts, n => '+' + n.toLocaleString(), 550);
   $('speed').textContent = r.sf < 1 ? `speed ×${r.sf.toFixed(1)}` : '';
   $('tip').innerHTML = svg(icon) + `<span>${text}</span>`;
-  $('breakdown').innerHTML = breakdownHTML(r);
+  $('breakdown').innerHTML = bigBarsHTML(r);
+  $('breakdown').querySelectorAll<HTMLElement>('[data-to]').forEach(el => countUp(el, +(el.dataset.to ?? 0), n => n + '%', +(el.dataset.d ?? 0)));
   $('popper').innerHTML = r.acc >= 70 ? `<span class="popper">${PARTY}</span>` : '';
-  if (r.acc >= 70) confetti();
+  if (r.acc >= 70) window.setTimeout(confetti, 700); // lands with the score, after the cards fan out
+  $('nextDeck').hidden = mode === 'rush'; // Rush's clock runs through the result, so it can't be skipped
   show('result');
   // the result stays up exactly as long as the color was shown
   if (mode === 'rush') after(memorizeSecs, nextRound); else phaseTimer(memorizeSecs, false, nextRound);
@@ -212,6 +237,7 @@ const closest = (e: Event, sel: string) => (e.target as Element).closest<HTMLEle
 $('modes').onclick = e => { const b = closest(e, '.mode'); if (b) { mode = b.dataset.v as ModeId; renderLevel(); show('level'); } };
 $('levels').onclick = e => { const b = closest(e, '.level'); if (b) { level = b.dataset.v as LevelId; renderLevel(); renderSim(); } };
 $('toModes').onclick = $('toMenu').onclick = $('back').onclick = () => show('idle');
+$('next').onclick = () => { if (phase === 'result') nextRound(); }; // Classic only: skip the wait
 $('start').onclick = start; $('again').onclick = start;
 $('openGames').onclick = showGames; $('doneGames').onclick = showGames;
 // My games → Play: replay the last game's mode + level (default ones if there is no history)
