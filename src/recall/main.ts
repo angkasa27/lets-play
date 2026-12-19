@@ -243,11 +243,11 @@ $('start').onclick = start; $('again').onclick = start;
 $('openGames').onclick = showGames; $('doneGames').onclick = showGames;
 // My games → Play: replay the last game's mode + level (default ones if there is no history)
 $('gamesPlay').onclick = () => { const last = loadGames()[0]; if (last) { mode = last.mode; level = last.level; } start(); };
-$('openGames').innerHTML = svg('history') + 'My games';
+$('openGames').innerHTML = svg('trophy') + 'My games';
 $('toHub').innerHTML = svg('back');
 $('toHub').onclick = () => { location.href = new URL('../', location.href).href; }; // the collection page
 $('toModes').innerHTML = $('back').innerHTML = svg('back');
-$('toMenu').innerHTML = svg('home'); $('doneGames').innerHTML = svg('history');
+$('toMenu').innerHTML = svg('home'); $('doneGames').innerHTML = svg('trophy');
 $('fan').innerHTML = [1, 2, 3].map(n => `<div class="chip"><div class="chip-color" style="background:${css(randomTarget(LV()))}"></div><div class="chip-cap"><span>${no(n)}</span></div></div>`).join('');
 
 // ---- wheel: angle = hue, distance from center = saturation, slider = lightness (Easy: fixed to the target's)

@@ -26,7 +26,7 @@ p{color:var(--text2);margin:0;font-size:15px}
 .key{font:inherit;font-size:15px;font-weight:600;color:var(--text);border:0;border-radius:999px;background:var(--raised2);box-shadow:0 4px 0 #1b1b1d;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
 .key:active{transform:translateY(3px);box-shadow:0 1px 0 #1b1b1d}
-.key svg{color:var(--text2)}
+.key svg{color:var(--text2);stroke-width:2.5} /* bold icons on every gray / round key, chevrons included */
 .key.round{width:52px;height:52px;padding:0;flex:none}
 
 /* step 1: each mode is a big 3D square button, same press feel as Play */
