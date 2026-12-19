@@ -1,0 +1,115 @@
+<!doctype html>
+<!-- Living style guide: every demo below uses the real classes from src/style.css, so it can't drift from the game.
+     Dev only: `pnpm dev`, then open /styleguide.html. Not part of the production build. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Color Recall · Style guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* layout for this page only */
+.sg{width:100%;max-width:720px}
+.sg h1{margin:0 0 8px}
+.sg section{padding:32px 0;border-bottom:1px solid var(--line)}
+.sg h2{margin-bottom:4px}
+.sg .rule{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:20px;line-height:20px}
+.sg .row{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.sg .demo{width:320px;max-width:100%}
+.sg .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.sg .sw-tile{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sg .sw-tile div{height:56px}
+.sg .sw-tile span{display:block;padding:8px 12px;font-family:var(--mono);font-size:12px;color:var(--text2)}
+.sg .type div{margin-bottom:12px}
+</style></head><body>
+<main class="sg">
+  <h1>Style guide</h1>
+  <p>Flat graphite surfaces, one pink accent, tactile 3D controls. Neutral gray is deliberate: a tinted background shifts how the target color looks.</p>
+
+  <section>
+    <h2>Color tokens</h2>
+    <div class="rule">Surfaces and text stay neutral. Pink is for the primary action, progress and points only. Mode colors appear only on mode buttons and the mode badge.</div>
+    <div class="swatches" id="swatches"></div>
+  </section>
+
+  <section class="type">
+    <h2>Type</h2>
+    <div class="rule">Space Grotesk for the interface (400 / 500, 600 for button labels). JetBrains Mono for numbers, timers and captions. Sentence case, no exclamation marks.</div>
+    <div style="font-size:56px;font-weight:500;letter-spacing:-.03em;line-height:1">2,431</div>
+    <div style="font-size:32px;font-weight:500">Color Recall</div>
+    <div style="font-size:20px;font-weight:500">My games</div>
+    <div style="font-size:15px;color:var(--text2)">Remember it. Find it.</div>
+    <div style="font-family:var(--mono);font-size:12px;color:var(--muted)">No. 03 · 72% accuracy</div>
+  </section>
+
+  <section>
+    <h2>3D button <code>.btn</code></h2>
+    <div class="rule">Primary action, one per screen. Pill, accent fill, 4px darker edge (#b83b74). Press: moves down 2px, edge shrinks to 2px.</div>
+    <div class="row"><button class="btn">Play</button><button class="btn" disabled>Submit</button></div>
+  </section>
+
+  <section>
+    <h2>Mode button <code>.mode</code></h2>
+    <div class="rule">Big square 3D key. Set --c (face) and --d (edge). Icon 48, name, one short mono hint. No scores on it.</div>
+    <div class="modes demo" style="margin-top:0">
+      <button class="mode" style="--c:#4fc1b0;--d:#2f8a7d"><span data-icon="target" data-size="48"></span><b>Classic</b><span>10 colors</span></button>
+      <button class="mode" style="--c:#ff9a4d;--d:#c4651f"><span data-icon="zap" data-size="48"></span><b>Rush</b><span>60 seconds</span></button>
+    </div>
+  </section>
+
+  <section>
+    <h2>3D tabs <code>.tabs .level</code></h2>
+    <div class="rule">Every tab is a raised gray key; the selected one is lit off-white (.on). Pink stays for Play.</div>
+    <div class="tabs demo"><button class="level">Easy</button><button class="level on">Medium</button><button class="level">Hard</button></div>
+  </section>
+
+  <section>
+    <h2>Pills and badge <code>.pill</code> <code>.badge</code></h2>
+    <div class="rule">Pills are flat status in the HUD: timer left, score right. The timer turns pink (.warn) in the last 10s of Rush. The badge names the current mode in its color.</div>
+    <div class="row">
+      <span class="pill clockp"><span data-icon="clock" data-size="14"></span><span>34s</span></span>
+      <span class="pill clockp warn"><span data-icon="clock" data-size="14"></span><span>8s</span></span>
+      <span class="pill scorep"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><span>2,431</span></span>
+      <span class="badge" style="--c:#4fc1b0"><span data-icon="target" data-size="14"></span>Classic</span>
+      <span class="badge" style="--c:#ff9a4d"><span data-icon="zap" data-size="14"></span>Rush</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Paint chip <code>.chip</code></h2>
+    <div class="rule">The signature. Every color the player judges sits on a chip with a light mono caption strip. Same 240px color height on memorize and result.</div>
+    <div class="row" style="align-items:flex-start">
+      <div class="chip demo" style="width:240px"><div class="chip-color" style="background:rgb(64,145,210)"></div><div class="chip-cap"><span>No. 03</span><span>Remember</span></div></div>
+      <div class="chip demo" style="width:240px"><div class="chip-color" style="background:linear-gradient(90deg,rgb(64,145,210) 50%,rgb(90,120,215) 50%)"></div><div class="chip-cap"><span>Target</span><span>You</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Breakdown and stats <code>.breakdown</code> <code>.stats</code></h2>
+    <div class="rule">Bars at 90%+ light up pink (.good); nothing marks the weak ones. Stats are big numbers split by hairlines, no cards.</div>
+    <div class="demo">
+      <div class="breakdown" style="margin-top:0">
+        <div class="good"><div class="row"><span>Hue</span><span>94%</span></div><div class="track"><span style="width:94%"></span></div></div>
+        <div><div class="row"><span>Vividness</span><span>71%</span></div><div class="track"><span style="width:71%"></span></div></div>
+        <div><div class="row"><span>Lightness</span><span>58%</span></div><div class="track"><span style="width:58%"></span></div></div>
+      </div>
+      <div class="stats" style="text-align:center"><div><b>72%</b><span>Accuracy</span></div><div><b>3.4s</b><span>Avg time</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Leaderboard rows <code>.board</code></h2>
+    <div class="rule">Always the same number of rows at a fixed 40px, empty spots as a dash, so the layout never shifts.</div>
+    <ul class="board demo">
+      <li><span class="meta">1</span><span>6,812 <span class="meta">81%</span></span><span class="meta">Dec 7, 14:02</span></li>
+      <li><span class="meta">2</span><span>2,431 <span class="meta">57%</span></span><span class="meta">Dec 6, 21:40</span></li>
+      <li><span class="meta">3</span><span class="meta">—</span><span></span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Gray key <code>.key</code></h2>
+    <div class="rule">Secondary actions. A gray 3D key with the same press as Play, never a bare text link. Round (.round) when it sits beside the pink pill in a .deckrow, full width (.wide) with icon + label when it stands alone.</div>
+    <div class="row"><button class="key round" aria-label="Back"><span data-icon="back"></span></button><button class="key round" aria-label="Menu"><span data-icon="home"></span></button><button class="key"><span data-icon="history"></span>My games</button></div>
+  </section>
+</main>
+<script type="module" src="/src/styleguide.ts"></script>
+</body></html>

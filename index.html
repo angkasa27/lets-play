@@ -16,16 +16,20 @@
     <div class="fan" id="fan"></div>
     <h1>Color Recall</h1>
     <p>Remember it. Find it.</p>
-    <div class="modes" id="modes"></div>
-    <button class="link" id="openGames" style="margin-top:16px">My games</button>
+    <div class="deck">
+      <div class="modes" id="modes"></div>
+      <button class="key wide" id="openGames"></button>
+    </div>
   </div>
 
   <div class="screen" id="s-level">
-    <div class="stephead"><button class="link" id="toModes"></button><span class="badge" id="modeBadge"></span></div>
-    <div class="tabs" id="levels" role="tablist"></div>
+    <div class="stephead"><span class="badge" id="modeBadge"></span></div>
     <div class="board-title" id="boardTitle"></div>
     <ul class="board" id="board"></ul>
-    <div style="margin-top:32px"><button class="btn" id="start">Play</button></div>
+    <div class="deck">
+      <div class="tabs" id="levels" role="tablist"></div>
+      <div class="deckrow"><button class="key round" id="toModes" aria-label="Modes"></button><button class="btn" id="start">Play</button></div>
+    </div>
   </div>
 
   <div class="screen" id="s-count"><div class="countdown" id="countNum"></div></div>
@@ -35,9 +39,11 @@
   </div>
 
   <div class="screen" id="s-pick">
-    <canvas id="wheel" width="280" height="280"></canvas>
-    <input type="range" id="light" min="0" max="100" value="50" aria-label="Lightness">
-    <div class="pickrow"><div class="preview" id="preview"></div><button class="btn" id="submit" disabled>Submit</button></div>
+    <div class="chip"><div class="chip-color" id="preview"></div><div class="chip-cap"><span id="pickNo"></span><span>You</span></div></div>
+    <div class="deck">
+      <div class="pickrow"><canvas id="wheel" width="280" height="280"></canvas><input type="range" id="light" min="0" max="100" value="50" aria-label="Lightness"></div>
+      <button class="btn wide" id="submit" disabled>Submit</button>
+    </div>
   </div>
 
   <div class="screen" id="s-result">
@@ -57,13 +63,13 @@
     <div class="stats"><div><b id="doneAcc"></b><span>Accuracy</span></div><div><b id="doneTime"></b><span>Avg time</span></div></div>
     <div class="breakdown" id="doneBreakdown"></div>
     <div class="pairs" id="pairs"></div>
-    <button class="btn" id="again">Play again</button>
-    <div style="margin-top:12px"><button class="link" id="toMenu">Menu</button><button class="link" id="doneGames">My games</button></div>
+    <div class="deck"><div class="deckrow"><button class="key round" id="toMenu" aria-label="Menu"></button><button class="btn" id="again">Play again</button><button class="key round" id="doneGames" aria-label="My games"></button></div></div>
   </div>
 
   <div class="screen" id="s-games" style="text-align:left">
-    <div class="games-head"><h2>My games</h2><button class="link" id="back">Back</button></div>
+    <h2>My games</h2>
     <div id="gamesBody"></div>
+    <div class="deck"><div class="deckrow"><button class="key round" id="back" aria-label="Back"></button><button class="btn" id="gamesPlay">Play</button></div></div>
   </div>
 </div>
 

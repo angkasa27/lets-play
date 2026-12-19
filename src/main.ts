@@ -124,6 +124,7 @@ function nextRound(): void {
   if (mode === 'rush') after(memorizeSecs, startPick); else phaseTimer(memorizeSecs, true, startPick);
 }
 function startPick(): void {
+  $('pickNo').textContent = no(round);
   show('pick'); light.hidden = !!LV().fixedL; drawWheel(); updatePick();
   pickStart = Date.now();
   if (mode === 'rush') clearTimeout(timeout); else phaseTimer(PICK_SECS, true, submit);
@@ -183,7 +184,6 @@ function renderModes(): void {
     `<button class="mode" data-v="${k}" style="--c:${m.color};--d:${m.dark}">${svg(m.icon, 48)}<b>${m.name}</b><span>${m.hint}</span></button>`).join('');
 }
 function renderLevel(): void {
-  $('toModes').innerHTML = svg('back', 16) + 'Modes';
   const m = MODES[mode], badge = $('modeBadge');
   badge.style.cssText = `--c:${m.color};--d:${m.dark}`; badge.innerHTML = svg(m.icon, 14) + m.name;
   $('levels').innerHTML = (Object.entries(LEVELS) as [LevelId, (typeof LEVELS)[LevelId]][]).map(([k, L]) =>
@@ -199,8 +199,10 @@ function renderLevel(): void {
 }
 function showGames(): void {
   const games = loadGames();
+  const best = Math.max(0, ...games.map(g => g.total)), acc = games.length ? Math.round(games.reduce((s, g) => s + g.avgAcc, 0) / games.length) : 0;
   $('gamesBody').innerHTML = !games.length ? '<div class="empty">No games yet</div>' :
-    `<ul class="games">${games.map(g => `<li>
+    `<div class="games-sum"><div><b>${games.length}</b><span>Games</span></div><div><b>${best.toLocaleString()}</b><span>Best</span></div><div><b>${acc}%</b><span>Avg accuracy</span></div></div>
+     <ul class="games">${games.map(g => `<li>
        <span>${MODES[g.mode].name} · ${LEVELS[g.level].name}</span><span class="pts">${g.total.toLocaleString()}</span>
        <span class="meta">${when(g.playedAt)} · weakest: ${PART_NAMES[g.weakest].toLowerCase()}</span><span class="meta" style="text-align:right">${g.avgAcc}% · ${g.rounds.length} colors</span>
      </li>`).join('')}</ul>`;
@@ -212,6 +214,11 @@ $('levels').onclick = e => { const b = closest(e, '.level'); if (b) { level = b.
 $('toModes').onclick = $('toMenu').onclick = $('back').onclick = () => show('idle');
 $('start').onclick = start; $('again').onclick = start;
 $('openGames').onclick = showGames; $('doneGames').onclick = showGames;
+// My games → Play: replay the last game's mode + level (default ones if there is no history)
+$('gamesPlay').onclick = () => { const last = loadGames()[0]; if (last) { mode = last.mode; level = last.level; } start(); };
+$('openGames').innerHTML = svg('history') + 'My games';
+$('toModes').innerHTML = $('back').innerHTML = svg('back');
+$('toMenu').innerHTML = svg('home'); $('doneGames').innerHTML = svg('history');
 $('fan').innerHTML = [1, 2, 3].map(n => `<div class="chip"><div class="chip-color" style="background:${css(randomTarget(LV()))}"></div><div class="chip-cap"><span>${no(n)}</span></div></div>`).join('');
 
 // ---- wheel: angle = hue, distance from center = saturation, slider = lightness (Easy: fixed to the target's)
@@ -237,7 +244,7 @@ function drawWheel(): void {
 }
 function updatePick(): void {
   const mid = pick ? css({ ...pick, l: 0.5 }) : '#85858b';
-  light.style.background = `linear-gradient(90deg, #000, ${mid}, #fff)`;
+  light.style.background = `linear-gradient(0deg, #000, ${mid}, #fff)`;
   $('preview').style.background = css(pick);
   submitBtn.disabled = !pick;
 }
