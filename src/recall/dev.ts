@@ -1,5 +1,5 @@
 // #dev panel: scoring knobs, curve preview, spam simulation and a per-round table.
-import { type HSL, css } from './color';
+import { type HSL, css } from '../ui/color';
 import { type Level, accuracy, deltaE, points, randomTarget, tuning } from './scoring';
 import type { RoundRecord } from './storage';
 

@@ -1,9 +1,10 @@
 // Game flow and screens: menu → level → 3·2·1 → (memorize → pick → result)× → done.
 import '../ui/style.css';
 import './style.css';
-import { type HSL, css, hsl2rgb } from './color';
+import { type HSL, css, hsl2rgb } from '../ui/color';
 import { LEVELS, type LevelId, type ModeId, type Part, PART_NAMES, partsFor, randomTarget, scoreRound, tip, verdict } from './scoring';
 import { type IconName, PARTY, svg } from '../ui/icons';
+import { when } from '../ui/when';
 import { type RoundRecord, loadGames, saveGame } from './storage';
 import { initDev, renderDev, renderSim } from './dev';
 
@@ -32,7 +33,6 @@ let timeout = 0, interval = 0, rushTimeout = 0, rushInterval = 0, ringInterval =
 const total = () => rounds.reduce((s, r) => s + r.pts, 0);
 const no = (n: number) => 'No. ' + String(n).padStart(2, '0');
 const avg = (key: 'acc' | 'ms' | Part) => (rounds.length ? Math.round(rounds.reduce((s, r) => s + r[key], 0) / rounds.length) : 0);
-const when = (iso: string) => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 // ---- HUD
 // score pill rolls up from the shown value to the new total

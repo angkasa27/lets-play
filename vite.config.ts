@@ -8,6 +8,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         recall: resolve(import.meta.dirname, 'recall/index.html'),
+        spot: resolve(import.meta.dirname, 'spot/index.html'),
       },
     },
   },

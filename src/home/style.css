@@ -4,7 +4,10 @@
 .view{margin-top:auto;display:flex;flex-direction:column}   /* auto above and below (the deck): the slide sits centered */
 .view.in{animation:view-in 300ms var(--ease)}
 @keyframes view-in{from{opacity:0;transform:scale(.97)}}
-#cardArt{display:flex;align-items:center;justify-content:center;color:#141415}
+.art{height:248px;display:flex;align-items:center;justify-content:center}   /* same footprint for every game's art */
+.card-art{display:flex;align-items:center;justify-content:center;color:#141415}
+.spot-art{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:200px}
+.spot-art i{aspect-ratio:1;border-radius:14px;background:var(--c);box-shadow:0 4px 0 var(--d)}
 #name{margin-top:20px}#tagline{margin-top:4px}
 #best{font-size:13px;color:var(--muted);margin-top:8px}
 #soonView h1{font-size:44px;margin:0 0 8px}

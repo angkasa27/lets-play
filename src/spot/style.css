@@ -1,0 +1,35 @@
+/* Spot the Difference: its own color on Play; tiles are 3D keys (never paint chips: those are Recall's) */
+:root{--btn:#9b7bff;--btn-edge:#6a4fd1}
+.sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:20px}
+.hint{margin-top:auto}                        /* sits centered between the HUD and the grid */
+
+/* the grid is the control, so it lives in the deck under the thumb */
+.grid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px}
+.tile{aspect-ratio:1;border:0;padding:0;border-radius:12px;cursor:pointer;background:var(--c);box-shadow:0 4px 0 var(--d);-webkit-tap-highlight-color:transparent;
+  /* --delay is set only while a new round's colors wave out from the found tile (main.ts nextGrid) */
+  transition:background-color 240ms var(--ease) var(--delay,0ms),box-shadow 240ms var(--ease) var(--delay,0ms),transform 90ms var(--ease),filter 140ms var(--ease)}
+.tile.down{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}               /* pressed like every other key */
+.tile.sunk{transform:translateY(4px);box-shadow:0 0 0 var(--d);filter:brightness(.6)} /* wrong: sinks all the way, a beat */
+.grid.shake{animation:shake 260ms var(--ease)}
+@keyframes shake{20%{transform:translateX(-6px)}50%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+
+
+/* 3 · 2 · 1, then done */
+.countdown{margin:auto 0;font-size:120px;font-weight:500}
+.countdown span{display:inline-block;animation:count-in 300ms var(--ease)}
+@keyframes count-in{from{opacity:0;transform:scale(.6)}}
+.big{font-size:72px;font-weight:500;line-height:1;margin-top:auto;letter-spacing:-.03em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{display:flex;flex-direction:column;gap:4px;padding:16px 0}.stats div+div{border-left:1px solid var(--line)}
+.stats b{font-size:28px;font-weight:500}.stats span{font-size:12px;color:var(--muted)}
+/* points for a tap, floating up from the tile */
+.pop{position:fixed;transform:translate(-50%,-50%);pointer-events:none;font-size:22px;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5);
+  animation:pop 650ms var(--ease) forwards;z-index:9}
+.pop.bad{color:var(--accent)}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
+.hint.combo,.hint.miss{font-size:36px;font-weight:700}       /* called in place of the hint */
+.hint.combo{color:#ffd166}.hint.miss{color:var(--accent)}
+.hint.bump{animation:bump 260ms var(--ease)}
+@keyframes bump{0%{transform:scale(.6)}55%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.grid.shake,.hint.bump{animation:none}.tile{transition:none}.pop{animation-name:pop-still}}
+@keyframes pop-still{0%,60%{opacity:1}100%{opacity:0}}

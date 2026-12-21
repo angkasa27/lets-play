@@ -1,5 +1,5 @@
 // Game history, this browser only (localStorage). The future api/ replaces this for the shared leaderboard.
-import type { HSL } from './color';
+import type { HSL } from '../ui/color';
 import type { LevelId, ModeId, Part, RoundScore } from './scoring';
 
 export interface RoundRecord extends RoundScore { target: HSL; pick: HSL | null; ms: number }

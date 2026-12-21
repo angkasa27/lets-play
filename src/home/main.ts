@@ -20,12 +20,9 @@ function render(): void {
   view.classList.remove('in'); void view.offsetWidth; view.classList.add('in');
   if (!g) return;
   const best = g.best();
-  // the card's color area is the stage: a looping gameplay preview can replace the icon here later
-  $('cardArt').style.background = g.color;
-  $('cardArt').innerHTML = svg(g.icon, 72);
+  $('art').innerHTML = g.art(at + 1);
   $('play').style.setProperty('--btn', g.color); $('play').style.setProperty('--btn-edge', g.edge);
-  $('cardNo').textContent = 'No. ' + String(at + 1).padStart(2, '0');
-  $('cardName').textContent = $('name').textContent = g.name;
+  $('name').textContent = g.name;
   $('tagline').textContent = g.tagline;
   $('best').textContent = best === null ? 'Not played yet' : 'Best ' + best.toLocaleString();
 }

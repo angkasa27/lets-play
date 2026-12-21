@@ -1,5 +1,5 @@
 // Scoring rules. Pure functions with no DOM, so the future api/ backend can import this file and score the same way.
-import { type HSL, hsl2rgb, hueName, oklab } from './color';
+import { type HSL, hsl2rgb, hueName, oklab } from '../ui/color';
 
 export type ModeId = 'classic' | 'rush';
 export type LevelId = 'easy' | 'medium' | 'hard';
