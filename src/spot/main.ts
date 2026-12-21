@@ -4,6 +4,9 @@ import './style.css';
 import { type RGB } from '../ui/color';
 import { svg } from '../ui/icons';
 import { when } from '../ui/when';
+import { mountHud } from '../ui/hud';
+
+mountHud();
 import { LEVELS, type LevelId, type Round, makeRound } from './round';
 import { loadSpot, saveSpot } from './storage';
 
@@ -122,7 +125,6 @@ $('grid').addEventListener('pointerdown', e => {
     const grid = $('grid'); grid.classList.remove('shake'); void grid.offsetWidth; grid.classList.add('shake');
   }
 });
-$('clockIcon').innerHTML = svg('clock', 14);
 $('toHub').innerHTML = svg('back'); $('toIdle').innerHTML = svg('back');
 $('toHub').onclick = () => { location.href = new URL('../', location.href).href; };
 $('toIdle').onclick = renderIdle;

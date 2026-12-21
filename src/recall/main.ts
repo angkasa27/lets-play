@@ -5,6 +5,9 @@ import { type HSL, css, hsl2rgb } from '../ui/color';
 import { LEVELS, type LevelId, type ModeId, type Part, PART_NAMES, partsFor, randomTarget, scoreRound, tip, verdict } from './scoring';
 import { type IconName, PARTY, svg } from '../ui/icons';
 import { when } from '../ui/when';
+import { mountHud } from '../ui/hud';
+
+mountHud('<div class="dots" id="dots"></div>'); // Recall's middle cell: one dot per round
 import { type RoundRecord, loadGames, saveGame } from './storage';
 import { initDev, renderDev, renderSim } from './dev';
 
@@ -43,7 +46,7 @@ function setTotal(v: number): void {
   const step = (now: number) => {
     const k = Math.min(1, (now - t0) / 600);
     shownTotal = Math.round(from + (v - from) * (1 - (1 - k) ** 3));
-    $('total').textContent = shownTotal.toLocaleString();
+    $('score').textContent = shownTotal.toLocaleString();
     if (k < 1) totalRaf = requestAnimationFrame(step);
   };
   totalRaf = requestAnimationFrame(step);
