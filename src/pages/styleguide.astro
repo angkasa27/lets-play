@@ -1,11 +1,10 @@
-<!doctype html>
-<!-- Living style guide: every demo below uses the real classes from src/style.css, so it can't drift from the game.
-     Dev only: `pnpm dev`, then open /styleguide.html. Not part of the production build. -->
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Color Recall · Style guide</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..700&display=swap" rel="stylesheet">
-<style>
+---
+// Living style guide: every demo below uses the real classes from src/style.css, so it can't drift from the game.
+// Dev only: `pnpm dev`, then open /styleguide.html. Not part of the production build.
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Color Recall · Style guide" bare>
+<style is:global>
 /* layout for this page only */
 .sg{width:100%;max-width:720px}
 .sg h1{margin:0 0 8px}
@@ -19,7 +18,7 @@
 .sg .sw-tile div{height:56px}
 .sg .sw-tile span{display:block;padding:8px 12px;font-size:12px;color:var(--text2)}
 .sg .type div{margin-bottom:12px}
-</style></head><body>
+</style>
 <main class="sg">
   <h1>Style guide</h1>
   <p>Flat graphite surfaces, one pink accent, tactile 3D controls. Neutral gray is deliberate: a tinted background shifts how the target color looks.</p>
@@ -111,5 +110,5 @@
     <div class="row"><button class="key round" aria-label="Back"><span data-icon="back"></span></button><button class="key round" aria-label="Menu"><span data-icon="home"></span></button><button class="key"><span data-icon="trophy"></span>My games</button></div>
   </section>
 </main>
-<script type="module" src="/src/ui/styleguide.ts"></script>
-</body></html>
+</Layout>
+<script>import '../ui/styleguide.ts';</script>

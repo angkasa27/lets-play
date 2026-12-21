@@ -1,14 +1,16 @@
 {
-  "name": "color-recall",
+  "name": "color-games",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
+    "dev": "astro dev",
+    "build": "tsc && astro build && rm -rf dist/styleguide",
+    "preview": "astro preview"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "astro": "^7.5.2"
   }
 }

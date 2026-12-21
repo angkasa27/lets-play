@@ -1,0 +1,89 @@
+---
+// Color Recall: quiz-style color memory game. Code lives in src/. Open with #dev at the end of the URL for scoring knobs + spam test.
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Color Recall">
+<div id="hud" hidden></div>
+
+<div class="screen on" id="s-idle">
+  <div class="fan" id="fan"></div>
+  <h1>Color Recall</h1>
+  <p>Remember it. Find it.</p>
+  <div class="deck">
+    <div class="modes" id="modes"></div>
+    <div class="deckrow" id="homeRow"><button class="key round" id="toHub" aria-label="All games"></button><button class="key" id="openGames"></button></div>
+  </div>
+</div>
+
+<div class="screen" id="s-level">
+  <div class="stephead"><span class="badge" id="modeBadge"></span></div>
+  <div class="board-title" id="boardTitle"></div>
+  <ul class="board" id="board"></ul>
+  <div class="deck">
+    <div class="tabs" id="levels" role="tablist"></div>
+    <div class="deckrow"><button class="key round" id="toModes" aria-label="Modes"></button><button class="btn" id="start">Play</button></div>
+  </div>
+</div>
+
+<div class="screen" id="s-count"><div class="countdown" id="countNum"></div></div>
+
+<div class="screen" id="s-memorize">
+  <div class="chip tall"><div class="chip-color" id="target"></div><div class="chip-cap"><span id="capNo"></span><span>Remember</span></div></div>
+  <!-- locked in: the countdown ring sits exactly where the wheel will appear; the hidden Submit keeps the deck the same height -->
+  <div class="deck">
+    <div class="pickrow"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/><circle id="ringArc" cx="50" cy="50" r="47" pathLength="100"/></svg><b id="ringNum"></b><span>Remember</span></div><i class="lt-space" id="ltSpace"></i></div>
+    <button class="btn wide" style="visibility:hidden" tabindex="-1" aria-hidden="true">Submit</button>
+  </div>
+</div>
+
+<div class="screen" id="s-pick">
+  <div class="chip tall"><div class="chip-color" id="preview"></div><div class="chip-cap"><span id="pickNo"></span><span>You</span></div></div>
+  <div class="deck">
+    <div class="pickrow"><canvas id="wheel" width="280" height="280"></canvas><input type="range" id="light" min="0" max="100" value="50" aria-label="Lightness"></div>
+    <button class="btn wide" id="submit" disabled>Submit</button>
+  </div>
+</div>
+
+<div class="screen" id="s-result">
+  <!-- your card slides right from where it sat on Pick, the target card fans out from behind it to the left -->
+  <div class="result-cards">
+    <div class="chip tall" id="cardTarget"><div class="chip-color" id="resTarget"></div><div class="chip-cap"><span>Target</span></div></div>
+    <div class="chip tall" id="cardYou"><div class="chip-color" id="resYou"></div><div class="chip-cap"><span id="youNo"></span><span>You</span></div></div>
+    <span id="popper"></span>
+  </div>
+  <div class="pct rise" id="pct" style="--d:450ms"></div>
+  <div class="verdict rise" style="--d:550ms"><span id="verdict"></span><span class="gain" id="gain"></span><span class="speed" id="speed"></span></div>
+  <div class="tip rise" id="tip" style="--d:650ms"></div>
+  <div class="bigbars" id="breakdown"></div>
+  <div class="deck" id="nextDeck"><button class="btn wide" id="next">Next</button></div>
+</div>
+
+<div class="screen" id="s-done">
+  <div class="big" id="doneTotal"></div>
+  <div class="sub">points</div>
+  <div class="stats"><div><b id="doneAcc"></b><span>Accuracy</span></div><div><b id="doneTime"></b><span>Avg time</span></div></div>
+  <div class="breakdown" id="doneBreakdown"></div>
+  <div class="pairs" id="pairs"></div>
+  <div class="deck"><div class="deckrow"><button class="key round" id="toMenu" aria-label="Menu"></button><button class="btn" id="again">Play again</button><button class="key round" id="doneGames" aria-label="My games"></button></div></div>
+</div>
+
+<div class="screen" id="s-games" style="text-align:left">
+  <h2>My games</h2>
+  <div id="gamesBody"></div>
+  <div class="deck"><div class="deckrow"><button class="key round" id="back" aria-label="Back"></button><button class="btn" id="gamesPlay">Play</button></div></div>
+</div>
+
+<div id="side" slot="outside">
+  <h3>Scoring knobs</h3>
+  <div>accuracy = 100 · max(0, 1 − ΔE/cutoff)^exp · points = 2·2^(acc/10) · Rush × speed (1 → 0.5 from 2s to 10s)</div>
+  <label>Cutoff ΔE <b id="kv"></b><input type="range" id="k" min="0.1" max="0.6" step="0.01" value="0.35"></label>
+  <label>Exponent <b id="pv"></b><input type="range" id="p" min="1" max="4" step="0.1" value="1.5"></label>
+  <label>Memorize secs <b id="mv"></b><input type="range" id="mem" min="1" max="5" step="1" value="3"></label>
+  <div id="curve" style="font-size:12px"></div>
+  <h3>Spam test, current level, 2,000 simulated Classic games</h3>
+  <table id="sim"></table>
+  <h3>This game</h3>
+  <table id="hist"></table>
+</div>
+</Layout>
+<script>import '../recall/main.ts';</script>

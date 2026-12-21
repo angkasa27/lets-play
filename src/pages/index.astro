@@ -1,0 +1,18 @@
+---
+// Color Games: the collection page. Games are listed in src/home/games.ts; each lives in its own folder (recall/).
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Color Games">
+<div class="screen on">
+  <div class="small-title">Color Games</div>
+  <div class="view" id="gameView">
+    <div class="art" id="art"></div>
+    <h2 id="name"></h2>
+    <p id="tagline"></p>
+    <div id="best"></div>
+  </div>
+  <div class="view" id="soonView" hidden><h1>Coming soon</h1><p>Stay tuned</p></div>
+  <div class="deck"><div class="deckrow"><button class="key round" id="prev" aria-label="Previous game"></button><button class="btn" id="play">Play</button><button class="key round" id="next" aria-label="Next game"></button></div></div>
+</div>
+</Layout>
+<script>import '../home/main.ts';</script>

@@ -1,0 +1,19 @@
+---
+// Every page: the head, the Rubik font, and the #game column the games draw in.
+// bare: the page brings its own body layout (the style guide). Slot "outside" goes after #game (Recall's dev panel).
+interface Props { title: string; bare?: boolean }
+const { title, bare = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{title}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..700&display=swap" rel="stylesheet">
+</head>
+<body>
+  {bare ? <slot /> : <div id="game"><slot /></div>}
+  <slot name="outside" />
+</body>
+</html>
