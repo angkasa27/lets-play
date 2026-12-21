@@ -1,9 +1,14 @@
 ---
 // Color Recall: quiz-style color memory game. Code lives in src/. Open with #dev at the end of the URL for scoring knobs + spam test.
 import Layout from '../layouts/Layout.astro';
+import Countdown from '../components/Countdown.astro';
+import DoneStats from '../components/DoneStats.astro';
+import Hud from '../components/Hud.astro';
+import Icon from '../components/Icon.astro';
+import LevelStep from '../components/LevelStep.astro';
 ---
 <Layout title="Color Recall">
-<div id="hud" hidden></div>
+<Hud><div class="dots" id="dots" slot="middle"></div></Hud>
 
 <div class="screen on" id="s-idle">
   <div class="fan" id="fan"></div>
@@ -11,21 +16,15 @@ import Layout from '../layouts/Layout.astro';
   <p>Remember it. Find it.</p>
   <div class="deck">
     <div class="modes" id="modes"></div>
-    <div class="deckrow" id="homeRow"><button class="key round" id="toHub" aria-label="All games"></button><button class="key" id="openGames"></button></div>
+    <div class="deckrow" id="homeRow"><button class="key round" id="toHub" aria-label="All games"><Icon name="back" /></button><button class="key" id="openGames"><Icon name="trophy" />My games</button></div>
   </div>
 </div>
 
 <div class="screen" id="s-level">
-  <div class="stephead"><span class="badge" id="modeBadge"></span></div>
-  <div class="board-title" id="boardTitle"></div>
-  <ul class="board" id="board"></ul>
-  <div class="deck">
-    <div class="tabs" id="levels" role="tablist"></div>
-    <div class="deckrow"><button class="key round" id="toModes" aria-label="Modes"></button><button class="btn" id="start">Play</button></div>
-  </div>
+  <LevelStep backId="toModes" backLabel="Modes"><div class="stephead"><span class="badge" id="modeBadge"></span></div></LevelStep>
 </div>
 
-<div class="screen" id="s-count"><div class="countdown" id="countNum"></div></div>
+<Countdown />
 
 <div class="screen" id="s-memorize">
   <div class="chip tall"><div class="chip-color" id="target"></div><div class="chip-cap"><span id="capNo"></span><span>Remember</span></div></div>
@@ -61,16 +60,16 @@ import Layout from '../layouts/Layout.astro';
 <div class="screen" id="s-done">
   <div class="big" id="doneTotal"></div>
   <div class="sub">points</div>
-  <div class="stats"><div><b id="doneAcc"></b><span>Accuracy</span></div><div><b id="doneTime"></b><span>Avg time</span></div></div>
+  <DoneStats stats={[['doneAcc', 'Accuracy'], ['doneTime', 'Avg time']]} />
   <div class="breakdown" id="doneBreakdown"></div>
   <div class="pairs" id="pairs"></div>
-  <div class="deck"><div class="deckrow"><button class="key round" id="toMenu" aria-label="Menu"></button><button class="btn" id="again">Play again</button><button class="key round" id="doneGames" aria-label="My games"></button></div></div>
+  <div class="deck"><div class="deckrow"><button class="key round" id="toMenu" aria-label="Menu"><Icon name="home" /></button><button class="btn" id="again">Play again</button><button class="key round" id="doneGames" aria-label="My games"><Icon name="trophy" /></button></div></div>
 </div>
 
 <div class="screen" id="s-games" style="text-align:left">
   <h2>My games</h2>
   <div id="gamesBody"></div>
-  <div class="deck"><div class="deckrow"><button class="key round" id="back" aria-label="Back"></button><button class="btn" id="gamesPlay">Play</button></div></div>
+  <div class="deck"><div class="deckrow"><button class="key round" id="back" aria-label="Back"><Icon name="back" /></button><button class="btn" id="gamesPlay">Play</button></div></div>
 </div>
 
 <div id="side" slot="outside">

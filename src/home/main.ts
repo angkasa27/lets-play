@@ -1,7 +1,6 @@
 // Collection page: one game per slide, then a plain-text 'Coming soon' slide; round keys, swipe or arrow keys flip, Play opens the game.
 import '../ui/style.css';
 import './style.css';
-import { svg } from '../ui/icons';
 import { GAMES } from './games';
 
 const SLIDES = [...GAMES, null]; // null = the last slide, 'Coming soon'
@@ -28,7 +27,6 @@ function render(): void {
 }
 const flip = (step: number) => { at = (at + step + SLIDES.length) % SLIDES.length; render(); };
 
-$('prev').innerHTML = $('next').innerHTML = svg('back');
 $('prev').onclick = () => flip(-1);
 $('next').onclick = () => flip(1);
 $('play').onclick = () => { const g = SLIDES[at]; if (g) location.href = g.href; };

@@ -1,0 +1,10 @@
+---
+// The in-game top bar, the same in every game: time bar, clock pill, a middle cell (slot "middle", empty by default), score pill.
+// The game fills #bar, #clock, #score and toggles #clockPill.warn; the page shows it by removing [hidden].
+import { STAR } from '../ui/icons';
+import Icon from './Icon.astro';
+---
+<div id="hud" hidden>
+  <div class="bar"><div id="bar"></div></div>
+  <div class="hudrow"><span class="pill clockp" id="clockPill"><Icon name="clock" size={14} /><span id="clock"></span></span><slot name="middle"><span></span></slot><span class="pill scorep"><Fragment set:html={STAR} /><span id="score">0</span></span></div>
+</div>

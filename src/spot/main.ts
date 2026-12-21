@@ -2,18 +2,14 @@
 import '../ui/style.css';
 import './style.css';
 import { type RGB } from '../ui/color';
-import { svg } from '../ui/icons';
-import { when } from '../ui/when';
-import { mountHud } from '../ui/hud';
-
-mountHud();
+import { BOARD_ROWS, renderBoard, renderLevelKeys } from '../ui/board';
 import { LEVELS, type LevelId, type Round, makeRound } from './round';
 import { loadSpot, saveSpot } from './storage';
 
 // a find is FIND points plus STREAK_STEP for each find in a row before it (up to STREAK_MAX); a miss costs MISS and ends the streak.
 // MISS = 30 is the smallest round number where tapping blindly loses points on every level (Easy: ~4 misses a find).
 const HINT = "Tap the one that's different";
-const SECS = 30, WARN_SECS = 5, BOARD_ROWS = 5, FIND = 100, MISS = 30, STREAK_STEP = 10, STREAK_MAX = 50;
+const SECS = 30, WARN_SECS = 5, FIND = 100, MISS = 30, STREAK_STEP = 10, STREAK_MAX = 50;
 
 const $ = (id: string): HTMLElement => {
   const el = document.getElementById(id);
@@ -38,16 +34,8 @@ function tiles(n: number, base: RGB, oddColor: RGB | null, at: number): string {
   }).join('');
 }
 function renderIdle(): void {
-  $('levels').innerHTML = (Object.entries(LEVELS) as [LevelId, (typeof LEVELS)[LevelId]][]).map(([k, L]) =>
-    `<button class="level ${k === level ? 'on' : ''}" data-v="${k}" role="tab" aria-selected="${k === level}">${L.name}</button>`).join('');
-  const top = scores().slice(0, BOARD_ROWS);
-  $('boardTitle').textContent = `Top scores · ${LEVELS[level].name}`;
-  // always BOARD_ROWS rows, empty spots as a dash, so switching levels never shifts the layout
-  $('board').innerHTML = Array.from({ length: BOARD_ROWS }, (_, i) => {
-    const g = top[i];
-    return g ? `<li><span class="meta">${i + 1}</span><span>${g.score.toLocaleString()} <span class="meta">${g.found} found</span></span><span class="meta">${when(g.playedAt)}</span></li>`
-             : `<li><span class="meta">${i + 1}</span><span class="meta">—</span><span></span></li>`;
-  }).join('');
+  renderLevelKeys(LEVELS, level);
+  renderBoard(`Top scores · ${LEVELS[level].name}`, scores().slice(0, BOARD_ROWS).map(g => ({ score: g.score, note: `${g.found} found`, playedAt: g.playedAt })));
   show('idle');
 }
 // The next round's colors wave out from the tile just found. The grid size is fixed per level, so only the colors change.
@@ -125,7 +113,6 @@ $('grid').addEventListener('pointerdown', e => {
     const grid = $('grid'); grid.classList.remove('shake'); void grid.offsetWidth; grid.classList.add('shake');
   }
 });
-$('toHub').innerHTML = svg('back'); $('toIdle').innerHTML = svg('back');
 $('toHub').onclick = () => { location.href = new URL('../', location.href).href; };
 $('toIdle').onclick = renderIdle;
 $('levels').onclick = e => { const b = (e.target as Element).closest<HTMLElement>('.level'); if (b) { level = b.dataset.v as LevelId; renderIdle(); } };

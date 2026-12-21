@@ -1,0 +1,7 @@
+---
+// An icon from src/ui/icons.ts, drawn at build time.
+import { type IconName, svg } from '../ui/icons';
+interface Props { name: IconName; size?: number }
+const { name, size } = Astro.props;
+---
+<Fragment set:html={svg(name, size)} />

@@ -1,0 +1,14 @@
+---
+// Pick a level and see its top scores: the board, the level keys, then back + Play under the thumb.
+// The game fills them with renderLevelKeys() and renderBoard() from src/ui/board.ts. The slot goes above the board.
+import Icon from './Icon.astro';
+interface Props { backId: string; backLabel: string }
+const { backId, backLabel } = Astro.props;
+---
+<slot />
+<div class="board-title" id="boardTitle"></div>
+<ul class="board" id="board"></ul>
+<div class="deck">
+  <div class="tabs" id="levels" role="tablist"></div>
+  <div class="deckrow"><button class="key round" id={backId} aria-label={backLabel}><Icon name="back" /></button><button class="btn" id="start">Play</button></div>
+</div>

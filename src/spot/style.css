@@ -1,6 +1,5 @@
 /* Spot the Difference: its own color on Play; tiles are 3D keys (never paint chips: those are Recall's) */
 :root{--btn:#9b7bff;--btn-edge:#6a4fd1}
-.sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:20px}
 .hint{margin-top:auto}                        /* sits centered between the HUD and the grid */
 
 /* the grid is the control, so it lives in the deck under the thumb */
@@ -15,13 +14,8 @@
 
 
 /* 3 · 2 · 1, then done */
-.countdown{margin:auto 0;font-size:120px;font-weight:500}
-.countdown span{display:inline-block;animation:count-in 300ms var(--ease)}
-@keyframes count-in{from{opacity:0;transform:scale(.6)}}
-.big{font-size:72px;font-weight:500;line-height:1;margin-top:auto;letter-spacing:-.03em}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.stats div{display:flex;flex-direction:column;gap:4px;padding:16px 0}.stats div+div{border-left:1px solid var(--line)}
-.stats b{font-size:28px;font-weight:500}.stats span{font-size:12px;color:var(--muted)}
+.countdown{margin:auto 0}
+.big{font-size:72px;margin-top:auto}
 /* points for a tap, floating up from the tile */
 .pop{position:fixed;transform:translate(-50%,-50%);pointer-events:none;font-size:22px;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5);
   animation:pop 650ms var(--ease) forwards;z-index:9}

@@ -1,6 +1,7 @@
 ---
 // Color Games: the collection page. Games are listed in src/home/games.ts; each lives in its own folder (recall/).
 import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
 ---
 <Layout title="Color Games">
 <div class="screen on">
@@ -12,7 +13,7 @@ import Layout from '../layouts/Layout.astro';
     <div id="best"></div>
   </div>
   <div class="view" id="soonView" hidden><h1>Coming soon</h1><p>Stay tuned</p></div>
-  <div class="deck"><div class="deckrow"><button class="key round" id="prev" aria-label="Previous game"></button><button class="btn" id="play">Play</button><button class="key round" id="next" aria-label="Next game"></button></div></div>
+  <div class="deck"><div class="deckrow"><button class="key round" id="prev" aria-label="Previous game"><Icon name="back" /></button><button class="btn" id="play">Play</button><button class="key round" id="next" aria-label="Next game"><Icon name="back" /></button></div></div>
 </div>
 </Layout>
 <script>import '../home/main.ts';</script>

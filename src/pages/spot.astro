@@ -1,21 +1,21 @@
 ---
 // Spot the Difference: one tile is slightly off, find as many as you can in 30s. Code lives in src/spot/.
 import Layout from '../layouts/Layout.astro';
+import Countdown from '../components/Countdown.astro';
+import DoneStats from '../components/DoneStats.astro';
+import Hud from '../components/Hud.astro';
+import Icon from '../components/Icon.astro';
+import LevelStep from '../components/LevelStep.astro';
 ---
 <Layout title="Spot the Difference">
-<div id="hud" hidden></div>
+<Hud />
 
 <!-- no start screen: Spot has no modes, so it opens on the level step (Recall's step 2) -->
 <div class="screen on" id="s-idle">
-  <div class="board-title" id="boardTitle"></div>
-  <ul class="board" id="board"></ul>
-  <div class="deck">
-    <div class="tabs" id="levels" role="tablist"></div>
-    <div class="deckrow"><button class="key round" id="toHub" aria-label="All games"></button><button class="btn" id="start">Play</button></div>
-  </div>
+  <LevelStep backId="toHub" backLabel="All games" />
 </div>
 
-<div class="screen" id="s-count"><div class="countdown" id="countNum"></div></div>
+<Countdown />
 
 <div class="screen" id="s-play">
   <p class="hint" id="hint"></p>
@@ -25,8 +25,8 @@ import Layout from '../layouts/Layout.astro';
 <div class="screen" id="s-done">
   <div class="big" id="doneScore"></div>
   <div class="sub">points</div>
-  <div class="stats"><div><b id="doneFound"></b><span>Spotted</span></div><div><b id="doneMiss"></b><span>Misses</span></div><div><b id="doneBest"></b><span>Best</span></div></div>
-  <div class="deck"><div class="deckrow"><button class="key round" id="toIdle" aria-label="Back"></button><button class="btn" id="again">Play again</button></div></div>
+  <DoneStats stats={[['doneFound', 'Spotted'], ['doneMiss', 'Misses'], ['doneBest', 'Best']]} />
+  <div class="deck"><div class="deckrow"><button class="key round" id="toIdle" aria-label="Back"><Icon name="back" /></button><button class="btn" id="again">Play again</button></div></div>
 </div>
 </Layout>
 <script>import '../spot/main.ts';</script>

@@ -5,13 +5,11 @@ import { type HSL, css, hsl2rgb } from '../ui/color';
 import { LEVELS, type LevelId, type ModeId, type Part, PART_NAMES, partsFor, randomTarget, scoreRound, tip, verdict } from './scoring';
 import { type IconName, PARTY, svg } from '../ui/icons';
 import { when } from '../ui/when';
-import { mountHud } from '../ui/hud';
-
-mountHud('<div class="dots" id="dots"></div>'); // Recall's middle cell: one dot per round
+import { BOARD_ROWS, renderBoard, renderLevelKeys } from '../ui/board';
 import { type RoundRecord, loadGames, saveGame } from './storage';
 import { initDev, renderDev, renderSim } from './dev';
 
-const ROUNDS = 10, PICK_SECS = 10, RUSH_SECS = 60, BOARD_ROWS = 5;
+const ROUNDS = 10, PICK_SECS = 10, RUSH_SECS = 60;
 let memorizeSecs = 3; // #dev can change it
 
 const MODES: Record<ModeId, { name: string; hint: string; color: string; dark: string; icon: IconName }> = {
@@ -215,16 +213,9 @@ function renderModes(): void {
 function renderLevel(): void {
   const m = MODES[mode], badge = $('modeBadge');
   badge.style.cssText = `--c:${m.color};--d:${m.dark}`; badge.innerHTML = svg(m.icon, 14) + m.name;
-  $('levels').innerHTML = (Object.entries(LEVELS) as [LevelId, (typeof LEVELS)[LevelId]][]).map(([k, L]) =>
-    `<button class="level ${k === level ? 'on' : ''}" data-v="${k}" role="tab" aria-selected="${k === level}">${L.name}</button>`).join('');
+  renderLevelKeys(LEVELS, level);
   const top = loadGames().filter(g => g.mode === mode && g.level === level).sort((a, b) => b.total - a.total).slice(0, BOARD_ROWS);
-  $('boardTitle').textContent = `Top scores · ${LV().name}`;
-  // always BOARD_ROWS rows, empty spots as a dash, so switching levels never shifts the layout
-  $('board').innerHTML = Array.from({ length: BOARD_ROWS }, (_, i) => {
-    const g = top[i];
-    return g ? `<li><span class="meta">${i + 1}</span><span>${g.total.toLocaleString()} <span class="meta">${g.avgAcc}%</span></span><span class="meta">${when(g.playedAt)}</span></li>`
-             : `<li><span class="meta">${i + 1}</span><span class="meta">—</span><span></span></li>`;
-  }).join('');
+  renderBoard(`Top scores · ${LV().name}`, top.map(g => ({ score: g.total, note: `${g.avgAcc}%`, playedAt: g.playedAt })));
 }
 function showGames(): void {
   const games = loadGames();
@@ -246,11 +237,7 @@ $('start').onclick = start; $('again').onclick = start;
 $('openGames').onclick = showGames; $('doneGames').onclick = showGames;
 // My games → Play: replay the last game's mode + level (default ones if there is no history)
 $('gamesPlay').onclick = () => { const last = loadGames()[0]; if (last) { mode = last.mode; level = last.level; } start(); };
-$('openGames').innerHTML = svg('trophy') + 'My games';
-$('toHub').innerHTML = svg('back');
 $('toHub').onclick = () => { location.href = new URL('../', location.href).href; }; // the collection page
-$('toModes').innerHTML = $('back').innerHTML = svg('back');
-$('toMenu').innerHTML = svg('home'); $('doneGames').innerHTML = svg('trophy');
 $('fan').innerHTML = [1, 2, 3].map(n => `<div class="chip"><div class="chip-color" style="background:${css(randomTarget(LV()))}"></div><div class="chip-cap"><span>${no(n)}</span></div></div>`).join('');
 
 // ---- wheel: angle = hue, distance from center = saturation, slider = lightness (Easy: fixed to the target's)

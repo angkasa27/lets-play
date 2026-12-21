@@ -1,0 +1,6 @@
+---
+// The row of numbers on a game's Done screen: [id, label] per column; the game fills each #id.
+interface Props { stats: [id: string, label: string][] }
+const { stats } = Astro.props;
+---
+<div class="stats">{stats.map(([id, label]) => <div><b id={id}></b><span>{label}</span></div>)}</div>
