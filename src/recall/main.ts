@@ -6,7 +6,8 @@ import { LEVELS, type LevelId, type ModeId, type Part, PART_NAMES, partsFor, ran
 import { type IconName, PARTY, svg } from '../ui/icons';
 import { when } from '../ui/when';
 import { BOARD_ROWS, renderBoard, renderLevelKeys } from '../ui/board';
-import { type RoundRecord, loadGames, saveGame } from './storage';
+import type { RoundRecord } from './record';
+import { scores } from '../scores/store';
 import { initDev, renderDev, renderSim } from './dev';
 
 const ROUNDS = 10, PICK_SECS = 10, RUSH_SECS = 60;
@@ -185,7 +186,7 @@ function finish(): void {
   clearTimers();
   const avgAcc = avg('acc'), avgMs = avg('ms'), parts: Record<Part, number> = { hue: avg('hue'), vivid: avg('vivid'), light: avg('light') };
   const weakest = partsFor(LV()).reduce((a, b) => (parts[b] < parts[a] ? b : a));
-  if (rounds.length) saveGame({ mode, level, playedAt: new Date().toISOString(), total: total(), avgAcc, avgMs, ...parts, weakest,
+  if (rounds.length) saving = scores.save('recall', { mode, level, playedAt: new Date().toISOString(), total: total(), avgAcc, avgMs, ...parts, weakest,
     durationMs: Date.now() - gameStart, rounds: rounds.map(r => ({ ...r })) });
   $('doneTotal').textContent = total().toLocaleString();
   $('doneAcc').textContent = avgAcc + '%';
@@ -210,33 +211,39 @@ function renderModes(): void {
   $('modes').innerHTML = (Object.entries(MODES) as [ModeId, (typeof MODES)[ModeId]][]).map(([k, m]) =>
     `<button class="mode" data-v="${k}" style="--c:${m.color};--d:${m.dark}">${svg(m.icon, 48)}<b>${m.name}</b><span>${m.hint}</span></button>`).join('');
 }
-function renderLevel(): void {
+// the last save, still in flight with a server store: reads wait for it so a game just played is in the list
+let saving: Promise<void> = Promise.resolve();
+const games = async () => { await saving; return scores.list('recall'); };
+
+async function renderLevel(): Promise<void> {
   const m = MODES[mode], badge = $('modeBadge');
   badge.style.cssText = `--c:${m.color};--d:${m.dark}`; badge.innerHTML = svg(m.icon, 14) + m.name;
   renderLevelKeys(LEVELS, level);
-  const top = loadGames().filter(g => g.mode === mode && g.level === level).sort((a, b) => b.total - a.total).slice(0, BOARD_ROWS);
+  const shown = mode + level, all = await games();
+  if (mode + level !== shown) return; // switched again while loading
+  const top = all.filter(g => g.mode === mode && g.level === level).sort((a, b) => b.total - a.total).slice(0, BOARD_ROWS);
   renderBoard(`Top scores · ${LV().name}`, top.map(g => ({ score: g.total, note: `${g.avgAcc}%`, playedAt: g.playedAt })));
 }
-function showGames(): void {
-  const games = loadGames();
-  const best = Math.max(0, ...games.map(g => g.total)), acc = games.length ? Math.round(games.reduce((s, g) => s + g.avgAcc, 0) / games.length) : 0;
-  $('gamesBody').innerHTML = !games.length ? '<div class="empty">No games yet</div>' :
-    `<div class="games-sum"><div><b>${games.length}</b><span>Games</span></div><div><b>${best.toLocaleString()}</b><span>Best</span></div><div><b>${acc}%</b><span>Avg accuracy</span></div></div>
-     <ul class="games">${games.map(g => `<li>
+async function showGames(): Promise<void> {
+  const list = await games();
+  const best = Math.max(0, ...list.map(g => g.total)), acc = list.length ? Math.round(list.reduce((s, g) => s + g.avgAcc, 0) / list.length) : 0;
+  $('gamesBody').innerHTML = !list.length ? '<div class="empty">No games yet</div>' :
+    `<div class="games-sum"><div><b>${list.length}</b><span>Games</span></div><div><b>${best.toLocaleString()}</b><span>Best</span></div><div><b>${acc}%</b><span>Avg accuracy</span></div></div>
+     <ul class="games">${list.map(g => `<li>
        <span>${MODES[g.mode].name} · ${LEVELS[g.level].name}</span><span class="pts">${g.total.toLocaleString()}</span>
        <span class="meta">${when(g.playedAt)} · weakest: ${PART_NAMES[g.weakest].toLowerCase()}</span><span class="meta" style="text-align:right">${g.avgAcc}% · ${g.rounds.length} colors</span>
      </li>`).join('')}</ul>`;
   show('games');
 }
 const closest = (e: Event, sel: string) => (e.target as Element).closest<HTMLElement>(sel);
-$('modes').onclick = e => { const b = closest(e, '.mode'); if (b) { mode = b.dataset.v as ModeId; renderLevel(); show('level'); } };
-$('levels').onclick = e => { const b = closest(e, '.level'); if (b) { level = b.dataset.v as LevelId; renderLevel(); renderSim(); } };
+$('modes').onclick = e => { const b = closest(e, '.mode'); if (b) { mode = b.dataset.v as ModeId; void renderLevel(); show('level'); } };
+$('levels').onclick = e => { const b = closest(e, '.level'); if (b) { level = b.dataset.v as LevelId; void renderLevel(); renderSim(); } };
 $('toModes').onclick = $('toMenu').onclick = $('back').onclick = () => show('idle');
 $('next').onclick = () => { if (phase === 'result') nextRound(); }; // Classic only: skip the wait
 $('start').onclick = start; $('again').onclick = start;
-$('openGames').onclick = showGames; $('doneGames').onclick = showGames;
+$('openGames').onclick = $('doneGames').onclick = () => void showGames();
 // My games → Play: replay the last game's mode + level (default ones if there is no history)
-$('gamesPlay').onclick = () => { const last = loadGames()[0]; if (last) { mode = last.mode; level = last.level; } start(); };
+$('gamesPlay').onclick = async () => { const last = (await games())[0]; if (last) { mode = last.mode; level = last.level; } start(); };
 $('toHub').onclick = () => { location.href = new URL('../', location.href).href; }; // the collection page
 $('fan').innerHTML = [1, 2, 3].map(n => `<div class="chip"><div class="chip-color" style="background:${css(randomTarget(LV()))}"></div><div class="chip-cap"><span>${no(n)}</span></div></div>`).join('');
 

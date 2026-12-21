@@ -1,7 +1,7 @@
 // #dev panel: scoring knobs, curve preview, spam simulation and a per-round table.
 import { type HSL, css } from '../ui/color';
 import { type Level, accuracy, deltaE, points, randomTarget, tuning } from './scoring';
-import type { RoundRecord } from './storage';
+import type { RoundRecord } from './record';
 
 interface Hooks { level: () => Level; rounds: () => RoundRecord[]; roundsPerGame: number; memorize: { get: () => number; set: (s: number) => void } }
 let hooks: Hooks | null = null;

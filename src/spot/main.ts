@@ -4,7 +4,7 @@ import './style.css';
 import { type RGB } from '../ui/color';
 import { BOARD_ROWS, renderBoard, renderLevelKeys } from '../ui/board';
 import { LEVELS, type LevelId, type Round, makeRound } from './round';
-import { loadSpot, saveSpot } from './storage';
+import { scores } from '../scores/store';
 
 // a find is FIND points plus STREAK_STEP for each find in a row before it (up to STREAK_MAX); a miss costs MISS and ends the streak.
 // MISS = 30 is the smallest round number where tapping blindly loses points on every level (Easy: ~4 misses a find).
@@ -17,7 +17,7 @@ const $ = (id: string): HTMLElement => {
   return el;
 };
 const rgb = (c: RGB, k = 1) => `rgb(${c.map(v => Math.round(v * k)).join(',')})`; // k < 1 darkens, for the 3D edge
-const scores = () => loadSpot().filter(g => g.level === level).sort((a, b) => b.score - a.score); // this level, best first
+const top = async () => (await scores.list('spot')).filter(g => g.level === level).sort((a, b) => b.score - a.score); // this level, best first
 
 let level: LevelId = 'medium';
 let score = 0, streak = 0, found = 0, misses = 0, end = 0, raf = 0, playing = false, cur: Round | null = null; // cur: the round on the grid
@@ -33,10 +33,10 @@ function tiles(n: number, base: RGB, oddColor: RGB | null, at: number): string {
     return `<button class="tile" data-i="${i}" style="--c:${rgb(c)};--d:${rgb(c, 0.7)}" aria-label="Tile ${i + 1}"></button>`;
   }).join('');
 }
-function renderIdle(): void {
-  renderLevelKeys(LEVELS, level);
-  renderBoard(`Top scores · ${LEVELS[level].name}`, scores().slice(0, BOARD_ROWS).map(g => ({ score: g.score, note: `${g.found} found`, playedAt: g.playedAt })));
-  show('idle');
+async function renderIdle(): Promise<void> {
+  renderLevelKeys(LEVELS, level); show('idle');
+  const shown = level, rows = (await top()).slice(0, BOARD_ROWS);
+  if (level === shown) renderBoard(`Top scores · ${LEVELS[level].name}`, rows.map(g => ({ score: g.score, note: `${g.found} found`, playedAt: g.playedAt })));
 }
 // The next round's colors wave out from the tile just found. The grid size is fixed per level, so only the colors change.
 function nextGrid(): void {
@@ -76,7 +76,7 @@ function tick(): void {
   $('bar').style.width = (left / (SECS * 1000)) * 100 + '%';
   $('clock').textContent = Math.ceil(left / 1000) + 's';
   if (left <= WARN_SECS * 1000) $('clockPill').classList.add('warn');
-  if (left <= 0) return finish();
+  if (left <= 0) return void finish();
   raf = requestAnimationFrame(tick);
 }
 function start(): void {
@@ -90,14 +90,16 @@ function start(): void {
   };
   step();
 }
-function finish(): void {
+async function finish(): Promise<void> {
   playing = false; cancelAnimationFrame(raf);
-  saveSpot({ playedAt: new Date().toISOString(), level, score, found, misses });
   $('doneScore').textContent = score.toLocaleString();
   $('doneFound').textContent = String(found);
   $('doneMiss').textContent = String(misses);
-  $('doneBest').textContent = (scores()[0]?.score ?? score).toLocaleString(); // ?? score: saving can fail (private mode)
+  $('doneBest').textContent = '';
   show('done');
+  const before = (await top())[0]?.score; // read before saving, so a failed save can't hide this game
+  await scores.save('spot', { playedAt: new Date().toISOString(), level, score, found, misses });
+  $('doneBest').textContent = Math.max(score, before ?? -Infinity).toLocaleString();
 }
 $('grid').addEventListener('pointerdown', e => {
   const t = (e.target as Element).closest<HTMLElement>('.tile');
@@ -114,7 +116,7 @@ $('grid').addEventListener('pointerdown', e => {
   }
 });
 $('toHub').onclick = () => { location.href = new URL('../', location.href).href; };
-$('toIdle').onclick = renderIdle;
-$('levels').onclick = e => { const b = (e.target as Element).closest<HTMLElement>('.level'); if (b) { level = b.dataset.v as LevelId; renderIdle(); } };
+$('toIdle').onclick = () => void renderIdle();
+$('levels').onclick = e => { const b = (e.target as Element).closest<HTMLElement>('.level'); if (b) { level = b.dataset.v as LevelId; void renderIdle(); } };
 $('start').onclick = start; $('again').onclick = start;
-renderIdle();
+void renderIdle();

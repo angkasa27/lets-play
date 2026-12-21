@@ -18,12 +18,13 @@ function render(): void {
   const view = $(g ? 'gameView' : 'soonView');
   view.classList.remove('in'); void view.offsetWidth; view.classList.add('in');
   if (!g) return;
-  const best = g.best();
   $('art').innerHTML = g.art(at + 1);
   $('play').style.setProperty('--btn', g.color); $('play').style.setProperty('--btn-edge', g.edge);
   $('name').textContent = g.name;
   $('tagline').textContent = g.tagline;
-  $('best').textContent = best === null ? 'Not played yet' : 'Best ' + best.toLocaleString();
+  $('best').textContent = '';
+  const shown = at;
+  void g.best().then(best => { if (at === shown) $('best').textContent = best === null ? 'Not played yet' : 'Best ' + best.toLocaleString(); });
 }
 const flip = (step: number) => { at = (at + step + SLIDES.length) % SLIDES.length; render(); };
 

@@ -1,12 +1,11 @@
 // Every game in the collection. Add a game here and it shows up on the home page.
 import { svg, type IconName } from '../ui/icons';
 import { type RGB } from '../ui/color';
-import { loadGames } from '../recall/storage';
+import { scores } from '../scores/store';
 import { makeRound } from '../spot/round';
-import { loadSpot } from '../spot/storage';
 
 // color + edge paint the game's Play button; art() is the game's own picture on its slide
-export interface Game { id: string; name: string; tagline: string; color: string; edge: string; href: string; best: () => number | null; art: (no: number) => string }
+export interface Game { id: string; name: string; tagline: string; color: string; edge: string; href: string; best: () => Promise<number | null>; art: (no: number) => string }
 
 const bestOf = (scores: number[]) => (scores.length ? Math.max(...scores) : null);
 const rgb = (c: RGB, k = 1) => `rgb(${c.map(v => Math.round(v * k)).join(',')})`;
@@ -21,7 +20,7 @@ const spotGrid = () => {
 
 export const GAMES: Game[] = [
   { id: 'recall', name: 'Color Recall', tagline: 'Remember it. Find it.', color: '#ff5fa2', edge: '#b83b74', href: 'recall/',
-    best: () => bestOf(loadGames().map(g => g.total)), art: no => chip(no, 'Color Recall', '#ff5fa2', 'drop') },
+    best: async () => bestOf((await scores.list('recall')).map(g => g.total)), art: no => chip(no, 'Color Recall', '#ff5fa2', 'drop') },
   { id: 'spot', name: 'Spot the Difference', tagline: 'One is off. Find it fast.', color: '#9b7bff', edge: '#6a4fd1', href: 'spot/',
-    best: () => bestOf(loadSpot().map(g => g.score)), art: spotGrid },
+    best: async () => bestOf((await scores.list('spot')).map(g => g.score)), art: spotGrid },
 ];
