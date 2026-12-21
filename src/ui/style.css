@@ -3,7 +3,7 @@
   --chip:#ececec;--chip-ink:#3a3a3c;--accent:#ff5fa2;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
 [hidden]{display:none!important} /* .key, .dots etc. set display, which would otherwise beat the hidden attribute */
-body{font-family:'Rubik',system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--text);margin:0;min-height:100vh;
+body{font-family:var(--font-rubik);font-variant-numeric:tabular-nums;background:var(--bg);color:var(--text);margin:0;min-height:100vh;
   display:flex;gap:48px;flex-wrap:wrap;justify-content:center;align-items:flex-start;padding:24px 16px}
 /* phone-height column: things to look at stack from the top, the .deck of controls sits at the bottom under the thumb */
 #game{width:320px;max-width:100%;position:relative;display:flex;flex-direction:column;min-height:min(calc(100dvh - 48px),760px)}

@@ -1,6 +1,7 @@
 // Collection page: one game per slide, then a plain-text 'Coming soon' slide; round keys, swipe or arrow keys flip, Play opens the game.
 import '../ui/style.css';
 import './style.css';
+import { prefetch } from 'astro:prefetch';
 import { GAMES } from './games';
 
 const SLIDES = [...GAMES, null]; // null = the last slide, 'Coming soon'
@@ -18,6 +19,7 @@ function render(): void {
   const view = $(g ? 'gameView' : 'soonView');
   view.classList.remove('in'); void view.offsetWidth; view.classList.add('in');
   if (!g) return;
+  prefetch(new URL(g.href, location.href).href); // Play opens it from cache (skipped on data saver / 2G)
   $('art').innerHTML = g.art(at + 1);
   $('play').style.setProperty('--btn', g.color); $('play').style.setProperty('--btn-edge', g.edge);
   $('name').textContent = g.name;
