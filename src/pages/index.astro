@@ -1,10 +1,11 @@
 ---
 // Color Games: the collection page, one card per game. Add a game: a row here, its picture in src/home/art.ts, its .look-* in src/ui/style.css.
 import Layout from '../layouts/Layout.astro';
-import { recallHTML, spotHTML } from '../home/art';
+import { orderHTML, recallHTML, spotHTML } from '../home/art';
 const GAMES = [
   { id: 'recall', name: 'Color Recall', tagline: 'Remember it. Find it.', art: recallHTML },
   { id: 'spot', name: 'Spot the Difference', tagline: 'One is off. Find it fast.', art: spotHTML },
+  { id: 'order', name: 'Color Order', tagline: 'Swap them into a gradient.', art: orderHTML },
 ];
 ---
 <Layout title="Color Games" bare>
@@ -20,7 +21,7 @@ const GAMES = [
         </footer>
       </a>
     ))}
-    <div class="soon">Coming soon</div>
+    <div class="soon">More to come</div>
   </div>
 </main>
 </Layout>

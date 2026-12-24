@@ -1,6 +1,6 @@
 /* collection page: a grid of flat square cards, each in its game's own look. The whole card is the link; its 3D Play key does the pressing */
 body{display:block;padding:0}
-.home{max-width:944px;margin:0 auto;padding:32px;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+.home{max-width:1200px;margin:0 auto;padding:32px;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
 .home h1{margin:0 0 24px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:24px}
 .card{position:relative;aspect-ratio:1;border-radius:28px;overflow:hidden;background:var(--bg);color:var(--text);display:flex;flex-direction:column;padding:24px;text-decoration:none;-webkit-tap-highlight-color:transparent}
@@ -11,8 +11,9 @@ body{display:block;padding:0}
 .card .btn{display:inline-flex;align-items:center;padding:12px 28px}
 .card:active .btn{transform:translateY(2px);box-shadow:0 2px 0 var(--btn-edge,#b83b74)}
 .card:focus-visible{outline:2px solid var(--text);outline-offset:4px}
-.soon{grid-column:1/-1;min-height:120px;display:grid;place-items:center;font-size:32px;font-weight:500;color:var(--muted);letter-spacing:-.01em}
-@media(max-width:700px){.home{padding:24px 16px;justify-content:flex-start}.cards{gap:16px}.card{padding:20px 16px}.soon{min-height:96px;font-size:28px}}
+/* low, dark and flat: the end of the list, not a game to tap */
+.soon{grid-column:1/-1;min-height:112px;display:grid;place-items:center;border-radius:28px;background:#1b1b1d;font-size:24px;font-weight:500;color:var(--muted);letter-spacing:-.01em}
+@media(max-width:700px){.home{padding:24px 16px;justify-content:flex-start}.cards{gap:16px}.card{padding:20px 16px}}
 
 /* the moving pictures (art.ts): sized in container units, so they fit any card */
 .stage{container-type:size;display:grid;place-items:center;overflow:hidden;pointer-events:none}
@@ -33,3 +34,4 @@ body{display:block;padding:0}
 .sa b{position:absolute;font-size:11cqmin;font-weight:700;color:#fff;opacity:0;text-shadow:0 .6cqmin 1.6cqmin rgba(0,0,0,.45);transform:translate(-50%,-50%)}
 .sa b.go{animation:up 750ms var(--ease)}
 @keyframes up{0%{opacity:0;transform:translate(-50%,-30%)}20%,60%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
+.stage .cb{width:76cqmin;--gap:1cqmin;--r:3.5cqmin;--R:5cqmin}

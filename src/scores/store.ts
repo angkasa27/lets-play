@@ -2,9 +2,10 @@
 // today this browser (localStore), later the server (/api/scores + Postgres) behind the same interface.
 import type { GameRecord } from '../recall/record';
 import type { SpotGame } from '../spot/record';
+import type { OrderGame } from '../order/record';
 import { localStore } from './local';
 
-export interface Records { recall: GameRecord; spot: SpotGame }
+export interface Records { recall: GameRecord; spot: SpotGame; order: OrderGame }
 export type GameId = keyof Records;
 
 export interface ScoreStore {

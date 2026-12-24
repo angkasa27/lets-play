@@ -1,0 +1,29 @@
+---
+// Color Order: a gradient is shuffled, swap its tiles back into order. No timer. Code lives in src/order/.
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import LevelStep from '../components/LevelStep.astro';
+---
+<Layout title="Color Order" look="order">
+<div class="screen on" id="s-idle">
+  <LevelStep backId="toHub" backLabel="All games" />
+</div>
+
+<div class="screen" id="s-play">
+  <div class="hudrow"><span class="pill">Swaps <b id="swaps">0</b></span><span class="pill">Fewest <b id="fewest"></b></span></div>
+  <p class="hint" id="hint"></p>
+  <div id="wall"></div>
+  <div class="deck"><div class="deckrow"><button class="key round" id="quit" aria-label="Back"><Icon name="back" /></button><button class="key round" id="restart" aria-label="Start over"><Icon name="hue" /></button></div></div>
+</div>
+
+<div class="screen" id="s-done">
+  <div id="prize" aria-hidden="true"></div>
+  <div id="late">
+    <div class="stars" id="stars" role="img"></div>
+    <div class="big" id="doneScore"></div>
+    <p id="doneLine"></p>
+  </div>
+  <div class="deck"><div class="deckrow"><button class="key round" id="toIdle" aria-label="Back"><Icon name="back" /></button><button class="btn" id="again">Play again</button></div></div>
+</div>
+</Layout>
+<script>import '../order/main.ts';</script>

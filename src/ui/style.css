@@ -7,6 +7,9 @@
 /* Spot: violet, and solid tiles where Recall has lines (src/spot/style.css). A tint is fine here: its colors are compared side by side, not remembered */
 .look-spot{--bg:#2a1f57;--raised:#1d1540;--raised2:#46378a;--key-edge:#1d1540;--on-edge:#a99fdb;--line:rgba(255,255,255,.12);--text:#f3f0ff;--text2:#c6bdf0;--muted:#a99fdb;
   --accent:#9b7bff;--btn:#9b7bff;--btn-edge:#6a4fd1}
+/* Order: light and neutral, so the puzzle is the only color besides the green Play key. Its picked level key is green, not white */
+.look-order{--bg:#e6e6e7;--raised:#d5d5d7;--raised2:#fbfbfb;--key-edge:#bcbcc0;--line:rgba(20,20,21,.13);--text:#19191b;--text2:#4b4b50;--muted:#5f5f65;
+  --accent:#17875a;--btn:#17875a;--btn-edge:#0d5c3c;--on:#17875a;--on-ink:#fff;--on-edge:#0d5c3c}
 *{box-sizing:border-box}
 [hidden]{display:none!important} /* .key, .dots etc. set display, which would otherwise beat the hidden attribute */
 body{font-family:var(--font-rubik);font-variant-numeric:tabular-nums;background:var(--bg);color:var(--text);margin:0;min-height:100vh;
@@ -52,12 +55,13 @@ p{color:var(--text2);margin:0;font-size:15px}
 .level{font:inherit;font-size:15px;font-weight:600;color:var(--text2);border:0;border-radius:12px;padding:12px 0;cursor:pointer;background:var(--raised2);box-shadow:0 4px 0 var(--key-edge);
   transition:transform 120ms var(--ease),box-shadow 120ms var(--ease),background-color 120ms var(--ease),color 120ms var(--ease)}
 .level:active{transform:translateY(3px);box-shadow:0 1px 0 var(--key-edge)}
-.level.on{background:var(--text);color:#141415;box-shadow:0 4px 0 var(--on-edge)}
+.level.on{background:var(--on,var(--text));color:var(--on-ink,#141415);box-shadow:0 4px 0 var(--on-edge)}
 .level.on:active{box-shadow:0 1px 0 var(--on-edge)}
 .board-title{font-size:14px;color:var(--text2);margin:24px 0 4px;text-align:left}
 .stephead+.board-title{margin-top:0} /* the badge above already brings its own gap */
 .board{list-style:none;margin:0;padding:0;text-align:left;font-variant-numeric:tabular-nums}
-.board li{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;height:40px;border-bottom:1px solid var(--line);font-size:15px}
+.board li{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;height:40px;font-size:15px}
+.board b{font-weight:500}
 .board .meta{font-size:12px;color:var(--muted)}
 
 /* HUD: bar, then clock · dots · score */

@@ -1,0 +1,15 @@
+/* Color Order's tiles (board.ts), on the game page and on its card. A drag adds --dx/--dy to the tile's cell */
+.cb{position:relative;aspect-ratio:var(--cols)/var(--rows)}
+.ct{position:absolute;left:0;top:0;width:calc(100%/var(--cols));height:calc(100%/var(--rows));padding:0;border:0;background:none;
+  transform:translate(calc(var(--x)*100% + var(--dx,0px)),calc(var(--y)*100% + var(--dy,0px)));transition:transform 320ms var(--ease)}
+.ct i{position:absolute;inset:var(--gap,3px);border-radius:var(--r,12px);transition:transform 140ms var(--ease),box-shadow 140ms var(--ease)}
+.ct.lock i::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:rgba(0,0,0,.42);transition:opacity 200ms var(--ease)}
+.ct.lift{z-index:3}.ct.lift i,.ct.pick i{transform:scale(1.12);box-shadow:0 8px 18px rgba(0,0,0,.32)}.ct.pick{z-index:2}
+/* finished: the tiles grow until the gaps close and they are one picture, then a light crosses it */
+.cb.whole{overflow:hidden;border-radius:var(--R,18px)}
+.cb.whole .ct i{inset:-.5px;border-radius:0;transition:inset 420ms var(--ease) var(--in),border-radius 420ms var(--ease) var(--in)}
+.cb.whole .lock i::after{opacity:0}
+.cb.whole::after{content:"";position:absolute;inset:0;z-index:5;transform:translateX(-100%);animation:shine 950ms cubic-bezier(.4,0,.3,1) 780ms both;
+  background:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.28) 42%,rgba(255,255,255,.85) 50%,rgba(255,255,255,.28) 58%,transparent 68%)}
+@keyframes shine{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.cb.whole::after{animation:none}.cb.whole .ct i{transition:none}}

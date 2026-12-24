@@ -14,7 +14,7 @@ export function renderBoard(title: string, rows: { score: number; note: string; 
   // always BOARD_ROWS rows, empty spots as a dash, so switching levels never shifts the layout
   document.getElementById('board')!.innerHTML = Array.from({ length: BOARD_ROWS }, (_, i) => {
     const g = rows[i];
-    return g ? `<li><span class="meta">${i + 1}</span><span>${g.score.toLocaleString()} <span class="meta">${g.note}</span></span><span class="meta">${when(g.playedAt)}</span></li>`
+    return g ? `<li><span class="meta">${i + 1}</span><span><b>${g.score.toLocaleString()}</b> <span class="meta">${g.note}</span></span><span class="meta">${when(g.playedAt)}</span></li>`
              : `<li><span class="meta">${i + 1}</span><span class="meta">—</span><span></span></li>`;
   }).join('');
 }

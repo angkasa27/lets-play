@@ -1,5 +1,9 @@
 /* Color Recall only: memorize ring, pick, result, done, dev panel. Shared look lives in ../ui/style.css */
 
+/* top scores: first place is larger */
+.board li{height:auto;padding:9px 0;align-items:baseline}.board li:first-child{min-height:54px}
+.board b{font-size:18px}.board li:first-child b{font-size:36px;line-height:1;letter-spacing:-.02em;color:var(--accent)}
+
 /* memorize: countdown ring, same 232px footprint as the wheel */
 .ring{position:relative;width:232px;aspect-ratio:1;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}

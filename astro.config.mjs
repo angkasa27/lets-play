@@ -1,4 +1,4 @@
-// Pages live in src/pages: / (collection), /recall/, /spot/. /styleguide/ is dev only (package.json build removes it).
+// Pages live in src/pages: / (collection), /recall/, /spot/, /order/. /styleguide/ is dev only (package.json build removes it).
 import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig({

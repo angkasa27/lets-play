@@ -20,7 +20,7 @@
 .digits+.sub{margin-top:20px}
 /* solid tiles instead of the shared divider lines */
 .stats{border:0;gap:8px;margin-top:40px}.stats div,.stats div+div{border:0;border-radius:14px;background:var(--raised)}
-.board{display:grid;gap:6px;margin-top:8px}.board li{border:0;border-radius:10px;padding:0 14px;background:var(--raised)}
+.board{display:grid;gap:6px;margin-top:8px}.board li{border-radius:10px;padding:0 14px;background:var(--raised)}
 /* points for a tap, floating up from the tile */
 .pop{position:fixed;transform:translate(-50%,-50%);pointer-events:none;font-size:22px;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5);
   animation:pop 650ms var(--ease) forwards;z-index:9}

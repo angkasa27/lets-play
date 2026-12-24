@@ -1,8 +1,8 @@
 // ScoreStore in this browser's localStorage: one key per game, newest first, at most MAX_GAMES each.
 import type { GameId, Records, ScoreStore } from './store';
 
-// the keys the games used before this store existed, so games saved back then carry over
-const KEYS: Record<GameId, string> = { recall: 'color-recall-games', spot: 'color-spot-games' };
+// recall and spot: the keys those games used before this store existed, so games saved back then carry over
+const KEYS: Record<GameId, string> = { recall: 'color-recall-games', spot: 'color-spot-games', order: 'color-order-games' };
 const MAX_GAMES = 200;
 
 // games saved by older versions, brought up to date as they're read

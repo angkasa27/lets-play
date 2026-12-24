@@ -1,0 +1,38 @@
+/* Color Order: light and calm, the puzzle is the color. Its colors: .look-order in ../ui/style.css; its tiles: board.css */
+#s-play .hudrow{display:flex;justify-content:space-between;margin:0}
+.pill{color:var(--text2)}.pill b{font-weight:600;color:var(--text)}
+.hint{margin:auto 0;min-height:20px}
+
+/* the board is the control, so it sits low, right above the keys; on a short screen it gets smaller */
+#wall{touch-action:none;user-select:none;-webkit-user-select:none}
+#wall .cb{width:min(100%,(100dvh - 236px)*var(--cols)/var(--rows));margin:0 auto}
+#s-play .deck{margin-top:0;padding-top:20px}#s-play .deckrow{justify-content:space-between}
+.ct{cursor:grab;-webkit-tap-highlight-color:transparent}.ct.lock{cursor:default}
+.ct:focus-visible{outline:none}.ct:focus-visible i{outline:2px solid var(--text);outline-offset:1px}
+.ct.lift{transition:none;cursor:grabbing}
+/* the tile under the finger shrinks into the empty spot: the swap, before you let go. The delay skips tiles you only pass */
+.ct.over{z-index:1;transition-delay:70ms}.ct.over i{transform:scale(.84)}
+.ct.no i{animation:no 240ms var(--ease)} /* a fixed corner shakes its head */
+@keyframes no{25%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
+
+/* top scores: a gallery of finished pictures, the best one big */
+.board{margin-top:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px 12px;text-align:center}
+.board li{display:block;height:auto}
+.board b{display:block;font-size:15px;margin-top:6px}.board span{display:block;font-size:13px;color:var(--text2)}
+.board li:first-child{grid-column:1/-1;display:flex;align-items:center;gap:20px;text-align:left}
+.board li:first-child b{font-size:44px;line-height:1;margin:0 0 8px;letter-spacing:-.02em}
+.mini{display:grid;grid-template-columns:repeat(var(--cols),1fr);aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--raised)}
+.board li:first-child .mini{width:112px;border-radius:14px;flex:none}
+
+/* done: the picture, then stars, score and one line */
+#prize{align-self:center;margin-top:16px;position:relative;z-index:2}
+#prize .cb{width:208px;--gap:1.95px;--r:7.8px;--R:14px}
+#prize .cb.whole{animation:prize 420ms var(--ease) 760ms}
+@keyframes prize{40%{transform:scale(1.045)}}
+#late{opacity:0;transition:opacity 300ms var(--ease)}#late.in{opacity:1}
+.stars{display:flex;justify-content:center;gap:10px;margin-top:28px}
+.stars i{color:var(--raised)}.stars svg{width:44px;height:44px;display:block}.stars i:nth-child(2){margin-top:-8px}
+#late.in .lit{color:var(--btn);animation:star 420ms var(--ease) calc(var(--k)*170ms) both}
+@keyframes star{0%{color:var(--raised)}50%{transform:scale(1.3)}}
+.big{font-size:72px;margin-top:16px}#doneLine{font-size:16px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.ct.no i,#prize .cb.whole,#late.in .lit{animation:none}}

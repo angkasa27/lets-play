@@ -1,6 +1,8 @@
 // The moving pictures on the collection page: each plays its own game in a loop. The markup is drawn at build time
 // (index.astro), main.ts starts the loops. Off screen they pause; with reduced motion they stay still.
 import { type HSL, css, hsl2rgb, oklab, oklab2rgb } from '../ui/color';
+import { CORNERS, gradient, shuffled } from '../order/puzzle';
+import { boardHTML, moveTo } from '../order/board';
 
 const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
@@ -70,5 +72,27 @@ export async function playSpot(el: HTMLElement): Promise<void> {
     pop.classList.remove('go'); void pop.offsetWidth; pop.classList.add('go');
     paint((n + 1) % BASES.length, at);
     await sleep(700);
+  }
+}
+
+const SIDE = 4;
+const puzzle = (n: number) => boardHTML(SIDE, SIDE, gradient(CORNERS[n]!, { cols: SIDE, rows: SIDE, spread: 1 }), shuffled(SIDE, SIDE));
+export const orderHTML = puzzle(0);
+// Tiles swap home one pair at a time → they grow into one picture, a light crosses it → the next colors
+export async function playOrder(el: HTMLElement): Promise<void> {
+  const tiles = () => [...el.querySelectorAll<HTMLElement>('.ct')], home = (t: HTMLElement) => Number(t.dataset.t);
+  if (still()) { tiles().forEach(t => moveTo(t, home(t), SIDE)); el.firstElementChild!.classList.add('whole'); return; }
+  const ready = whileSeen(el);
+  for (let n = 0; ; el.innerHTML = puzzle(n = (n + 1) % CORNERS.length)) {
+    const at = tiles(); // at[cell] = the tile lying there
+    await ready(); await sleep(900);
+    for (let cell = 0; cell < at.length; cell++) {
+      const from = at.findIndex(t => home(t) === cell); if (from === cell) continue;
+      await ready();
+      const t = at[from]!; t.classList.add('lift'); await sleep(140); t.classList.remove('lift');
+      [at[cell], at[from]] = [t, at[cell]!]; moveTo(t, cell, SIDE); moveTo(at[from]!, from, SIDE);
+      await sleep(380);
+    }
+    el.firstElementChild!.classList.add('whole'); await sleep(2800);
   }
 }
