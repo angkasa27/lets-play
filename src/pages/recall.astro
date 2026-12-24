@@ -6,12 +6,13 @@ import DoneStats from '../components/DoneStats.astro';
 import Hud from '../components/Hud.astro';
 import Icon from '../components/Icon.astro';
 import LevelStep from '../components/LevelStep.astro';
+const FAN = ['#ffb545', '#ff6a5e', '#8c5bd0']; // hand-picked sunset: amber, coral, purple, also in the paint strip (.look-recall)
 ---
-<Layout title="Color Recall">
+<Layout title="Color Recall" look="recall">
 <Hud><div class="dots" id="dots" slot="middle"></div></Hud>
 
 <div class="screen on" id="s-idle">
-  <div class="fan" id="fan"></div>
+  <div class="fan">{FAN.map((c, i) => <div class="chip"><div class="chip-color" style={`background:${c}`}></div><div class="chip-cap"><span>No. 0{i + 1}</span></div></div>)}</div>
   <h1>Color Recall</h1>
   <p>Remember it. Find it.</p>
   <div class="deck">

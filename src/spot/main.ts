@@ -92,7 +92,8 @@ function start(): void {
 }
 async function finish(): Promise<void> {
   playing = false; cancelAnimationFrame(raf);
-  $('doneScore').textContent = score.toLocaleString();
+  $('doneScore').innerHTML = [...String(score).replace('-', '−')].map(d => `<i>${d}</i>`).join(''); // one tile per digit
+  $('doneScore').setAttribute('aria-label', score.toLocaleString());
   $('doneFound').textContent = String(found);
   $('doneMiss').textContent = String(misses);
   $('doneBest').textContent = '';

@@ -4,7 +4,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 export default defineConfig({
   server: { port: 5173 },
   devToolbar: { enabled: false }, // it sits on top of the bottom keys on a phone
-  prefetch: true, // the collection page prefetches the game on the current slide (src/home/main.ts)
+  prefetch: true, // the collection page prefetches each game whose card is on screen (src/pages/index.astro)
   experimental: { clientPrerender: true },
   build: { inlineStylesheets: 'always' }, // our CSS is small: inline it so the page can draw without waiting for a stylesheet
   // Rubik is downloaded at build time and served from this site (Layout.astro preloads it): no request to Google,

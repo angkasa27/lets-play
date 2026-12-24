@@ -1,9 +1,9 @@
 ---
 // Every page: the head, the Rubik font, and the #game column the games draw in.
-// bare: the page brings its own body layout (the style guide). Slot "outside" goes after #game (Recall's dev panel).
+// look: the game's own colors and background (.look-* in ui/style.css). bare: the page brings its own body layout (collection, style guide). Slot "outside" goes after #game (Recall's dev panel).
 import { Font } from 'astro:assets';
-interface Props { title: string; bare?: boolean }
-const { title, bare = false } = Astro.props;
+interface Props { title: string; bare?: boolean; look?: 'recall' | 'spot' }
+const { title, bare = false, look } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -12,7 +12,7 @@ const { title, bare = false } = Astro.props;
   <title>{title}</title>
   <Font cssVariable="--font-rubik" preload />
 </head>
-<body>
+<body class={look && `look-${look}`}>
   {bare ? <slot /> : <div id="game"><slot /></div>}
   <slot name="outside" />
 </body>

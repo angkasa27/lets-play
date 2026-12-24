@@ -7,7 +7,7 @@ import Hud from '../components/Hud.astro';
 import Icon from '../components/Icon.astro';
 import LevelStep from '../components/LevelStep.astro';
 ---
-<Layout title="Spot the Difference">
+<Layout title="Spot the Difference" look="spot">
 <Hud />
 
 <!-- no start screen: Spot has no modes, so it opens on the level step (Recall's step 2) -->
@@ -23,7 +23,7 @@ import LevelStep from '../components/LevelStep.astro';
 </div>
 
 <div class="screen" id="s-done">
-  <div class="big" id="doneScore"></div>
+  <div class="digits" id="doneScore" role="img"></div>
   <div class="sub">points</div>
   <DoneStats stats={[['doneFound', 'Spotted'], ['doneMiss', 'Misses'], ['doneBest', 'Best']]} />
   <div class="deck"><div class="deckrow"><button class="key round" id="toIdle" aria-label="Back"><Icon name="back" /></button><button class="btn" id="again">Play again</button></div></div>

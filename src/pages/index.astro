@@ -1,19 +1,27 @@
 ---
-// Color Games: the collection page. Games are listed in src/home/games.ts; each lives in its own folder (recall/).
+// Color Games: the collection page, one card per game. Add a game: a row here, its picture in src/home/art.ts, its .look-* in src/ui/style.css.
 import Layout from '../layouts/Layout.astro';
-import Icon from '../components/Icon.astro';
+import { recallHTML, spotHTML } from '../home/art';
+const GAMES = [
+  { id: 'recall', name: 'Color Recall', tagline: 'Remember it. Find it.', art: recallHTML },
+  { id: 'spot', name: 'Spot the Difference', tagline: 'One is off. Find it fast.', art: spotHTML },
+];
 ---
-<Layout title="Color Games">
-<div class="screen on">
-  <div class="small-title">Color Games</div>
-  <div class="view" id="gameView">
-    <div class="art" id="art"></div>
-    <h2 id="name"></h2>
-    <p id="tagline"></p>
-    <div id="best"></div>
+<Layout title="Color Games" bare>
+<main class="home">
+  <h1>Color Games</h1>
+  <div class="cards">
+    {GAMES.map(g => (
+      <a class={`card look-${g.id}`} href={`/${g.id}/`} aria-label={`Play ${g.name}`} data-astro-prefetch="viewport">
+        <div class="stage" data-game={g.id} aria-hidden="true" set:html={g.art} />
+        <footer>
+          <div><h2>{g.name}</h2><p>{g.tagline}</p></div>
+          <span class="btn">Play</span>
+        </footer>
+      </a>
+    ))}
+    <div class="soon">Coming soon</div>
   </div>
-  <div class="view" id="soonView" hidden><h1>Coming soon</h1><p>Stay tuned</p></div>
-  <div class="deck"><div class="deckrow"><button class="key round" id="prev" aria-label="Previous game"><Icon name="back" /></button><button class="btn" id="play">Play</button><button class="key round" id="next" aria-label="Next game"><Icon name="back" /></button></div></div>
-</div>
+</main>
 </Layout>
 <script>import '../home/main.ts';</script>

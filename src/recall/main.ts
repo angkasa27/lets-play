@@ -245,7 +245,6 @@ $('openGames').onclick = $('doneGames').onclick = () => void showGames();
 // My games → Play: replay the last game's mode + level (default ones if there is no history)
 $('gamesPlay').onclick = async () => { const last = (await games())[0]; if (last) { mode = last.mode; level = last.level; } start(); };
 $('toHub').onclick = () => { location.href = new URL('../', location.href).href; }; // the collection page
-$('fan').innerHTML = [1, 2, 3].map(n => `<div class="chip"><div class="chip-color" style="background:${css(randomTarget(LV()))}"></div><div class="chip-cap"><span>${no(n)}</span></div></div>`).join('');
 
 // ---- wheel: angle = hue, distance from center = saturation, slider = lightness (Easy: fixed to the target's)
 const cv = $<HTMLCanvasElement>('wheel'), light = $<HTMLInputElement>('light'), submitBtn = $<HTMLButtonElement>('submit');

@@ -1,5 +1,4 @@
-/* Spot the Difference: its own color on Play; tiles are 3D keys (never paint chips: those are Recall's) */
-:root{--btn:#9b7bff;--btn-edge:#6a4fd1}
+/* Spot the Difference: tiles are 3D keys (never paint chips: those are Recall's). Its colors: .look-spot in ../ui/style.css */
 .hint{margin-top:auto}                        /* sits centered between the HUD and the grid */
 
 /* the grid is the control, so it lives in the deck under the thumb */
@@ -15,14 +14,20 @@
 
 /* 3 · 2 · 1, then done */
 .countdown{margin:auto 0}
-.big{font-size:72px;margin-top:auto}
+/* the score on tiles, one digit each; five or more digits shrink to fit */
+.digits{display:flex;justify-content:center;gap:8px;margin-top:auto}
+.digits i{flex:0 1 68px;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:40px;font-weight:600;color:#fff;background:var(--btn);box-shadow:0 5px 0 var(--btn-edge)}
+.digits+.sub{margin-top:20px}
+/* solid tiles instead of the shared divider lines */
+.stats{border:0;gap:8px;margin-top:40px}.stats div,.stats div+div{border:0;border-radius:14px;background:var(--raised)}
+.board{display:grid;gap:6px;margin-top:8px}.board li{border:0;border-radius:10px;padding:0 14px;background:var(--raised)}
 /* points for a tap, floating up from the tile */
 .pop{position:fixed;transform:translate(-50%,-50%);pointer-events:none;font-size:22px;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5);
   animation:pop 650ms var(--ease) forwards;z-index:9}
-.pop.bad{color:var(--accent)}
+.pop.bad{color:var(--warn)}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-30%)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
 .hint.combo,.hint.miss{font-size:36px;font-weight:700}       /* called in place of the hint */
-.hint.combo{color:#ffd166}.hint.miss{color:var(--accent)}
+.hint.combo{color:#ffd166}.hint.miss{color:var(--warn)}
 .hint.bump{animation:bump 260ms var(--ease)}
 @keyframes bump{0%{transform:scale(.6)}55%{transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.grid.shake,.hint.bump{animation:none}.tile{transition:none}.pop{animation-name:pop-still}}

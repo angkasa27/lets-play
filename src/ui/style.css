@@ -1,6 +1,12 @@
 /* neutral graphite on purpose: a tinted background shifts how the target color is perceived */
 :root{--bg:#141415;--raised:#232325;--raised2:#2e2e31;--line:rgba(237,237,237,.08);--text:#ededed;--text2:#a1a1a6;--muted:#85858b;
-  --chip:#ececec;--chip-ink:#3a3a3c;--accent:#ff5fa2;--ease:cubic-bezier(.22,1,.36,1)}
+  --chip:#ececec;--chip-ink:#3a3a3c;--accent:#ff5fa2;--warn:#ff5fa2;--key-edge:#1b1b1d;--on-edge:#8f8f95;--ease:cubic-bezier(.22,1,.36,1)}
+/* a look per game, worn by its page (Layout look=) and its card on the collection page, so the two always match */
+/* Recall: the neutral graphite plus a strip of paint across the top */
+.look-recall::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:linear-gradient(90deg,#ffd479 20%,#ffb545 0 40%,#ff6a5e 0 60%,#d2508c 0 80%,#8c5bd0 0)}
+/* Spot: violet, and solid tiles where Recall has lines (src/spot/style.css). A tint is fine here: its colors are compared side by side, not remembered */
+.look-spot{--bg:#2a1f57;--raised:#1d1540;--raised2:#46378a;--key-edge:#1d1540;--on-edge:#a99fdb;--line:rgba(255,255,255,.12);--text:#f3f0ff;--text2:#c6bdf0;--muted:#a99fdb;
+  --accent:#9b7bff;--btn:#9b7bff;--btn-edge:#6a4fd1}
 *{box-sizing:border-box}
 [hidden]{display:none!important} /* .key, .dots etc. set display, which would otherwise beat the hidden attribute */
 body{font-family:var(--font-rubik);font-variant-numeric:tabular-nums;background:var(--bg);color:var(--text);margin:0;min-height:100vh;
@@ -23,9 +29,9 @@ p{color:var(--text2);margin:0;font-size:15px}
 /* every bottom key (Play, gray keys, round keys) is the same 52px tall */
 .btn,.key{min-height:52px;white-space:nowrap}
 /* secondary actions: gray 3D key, same press as Play; never a bare text link */
-.key{font:inherit;font-size:15px;font-weight:600;color:var(--text);border:0;border-radius:999px;background:var(--raised2);box-shadow:0 4px 0 #1b1b1d;cursor:pointer;
+.key{font:inherit;font-size:15px;font-weight:600;color:var(--text);border:0;border-radius:999px;background:var(--raised2);box-shadow:0 4px 0 var(--key-edge);cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
-.key:active{transform:translateY(3px);box-shadow:0 1px 0 #1b1b1d}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--key-edge)}
 .key svg{color:var(--text2);stroke-width:2.5} /* bold icons on every gray / round key, chevrons included */
 .key.round{width:52px;height:52px;padding:0;flex:none}
 
@@ -43,11 +49,11 @@ p{color:var(--text2);margin:0;font-size:15px}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border-radius:999px;font-size:13px;font-weight:500;color:#141415;background:var(--c)}
 /* 3D tab switch: every tab is a raised key, the selected one is lit */
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:4px}
-.level{font:inherit;font-size:15px;font-weight:600;color:var(--text2);border:0;border-radius:12px;padding:12px 0;cursor:pointer;background:var(--raised2);box-shadow:0 4px 0 #1b1b1d;
+.level{font:inherit;font-size:15px;font-weight:600;color:var(--text2);border:0;border-radius:12px;padding:12px 0;cursor:pointer;background:var(--raised2);box-shadow:0 4px 0 var(--key-edge);
   transition:transform 120ms var(--ease),box-shadow 120ms var(--ease),background-color 120ms var(--ease),color 120ms var(--ease)}
-.level:active{transform:translateY(3px);box-shadow:0 1px 0 #1b1b1d}
-.level.on{background:var(--text);color:#141415;box-shadow:0 4px 0 #8f8f95}
-.level.on:active{box-shadow:0 1px 0 #8f8f95}
+.level:active{transform:translateY(3px);box-shadow:0 1px 0 var(--key-edge)}
+.level.on{background:var(--text);color:#141415;box-shadow:0 4px 0 var(--on-edge)}
+.level.on:active{box-shadow:0 1px 0 var(--on-edge)}
 .board-title{font-size:14px;color:var(--text2);margin:24px 0 4px;text-align:left}
 .board{list-style:none;margin:0;padding:0;text-align:left;font-variant-numeric:tabular-nums}
 .board li{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;height:40px;border-bottom:1px solid var(--line);font-size:15px}
@@ -61,7 +67,7 @@ p{color:var(--text2);margin:0;font-size:15px}
 .pill svg{color:var(--muted)}.scorep svg{color:var(--accent)}
 .clockp{justify-self:start}.scorep{justify-self:end}
 .clockp:has(#clock:empty){visibility:hidden}
-.clockp.warn{background:var(--accent);color:#fff}.clockp.warn svg{color:#fff}
+.clockp.warn{background:var(--warn);color:#fff}.clockp.warn svg{color:#fff}
 .dots{display:flex;gap:6px;color:var(--text2)}.dots i{width:8px;height:8px;border-radius:50%;background:var(--raised)}
 .dots i.done{background:var(--muted)}.dots i.now{background:var(--accent)}
 
@@ -69,7 +75,7 @@ p{color:var(--text2);margin:0;font-size:15px}
 .chip{border-radius:12px;overflow:hidden;background:var(--chip);text-align:left}
 .chip-color{height:240px}
 .chip-cap{display:flex;justify-content:space-between;padding:8px 12px;font-size:12px;color:var(--chip-ink)}
-/* the big card: Recall's Memorize / Pick / Result, and each game on the collection page */
+/* the big card: Recall's Memorize / Pick / Result */
 .chip.tall{width:184px;align-self:center}.chip.tall .chip-color{height:220px}
 
 /* idle: a fanned stack of chips */
