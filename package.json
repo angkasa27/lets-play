@@ -1,6 +1,7 @@
 {
-  "name": "color-games",
+  "name": "lets-play",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "astro dev",
