@@ -6,13 +6,14 @@ import DoneStats from '../components/DoneStats.astro';
 import Hud from '../components/Hud.astro';
 import Icon from '../components/Icon.astro';
 import LevelStep from '../components/LevelStep.astro';
+import { spotHTML } from '../home/art';
 ---
 <Layout title="Spot the Difference" look="spot">
 <Hud />
 
 <!-- no start screen: Spot has no modes, so it opens on the level step (Recall's step 2) -->
 <div class="screen on" id="s-idle">
-  <LevelStep backId="toHub" backLabel="All games" />
+  <LevelStep backId="toHub" backLabel="All games" name="Spot the Difference" art={spotHTML} />
 </div>
 
 <Countdown />

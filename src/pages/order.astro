@@ -3,10 +3,11 @@
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import LevelStep from '../components/LevelStep.astro';
+import { orderHTML } from '../home/art';
 ---
 <Layout title="Color Order" look="order">
 <div class="screen on" id="s-idle">
-  <LevelStep backId="toHub" backLabel="All games" />
+  <LevelStep backId="toHub" backLabel="All games" name="Color Order" art={orderHTML} />
 </div>
 
 <div class="screen" id="s-play">

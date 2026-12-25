@@ -1,7 +1,9 @@
 // Color Order: idle → see the gradient, it shuffles → swap tiles until it flows again → done.
 import '../ui/style.css';
 import './board.css';
+import '../home/art.css';
 import './style.css';
+import { playOrder } from '../home/art';
 import { type RGB } from '../ui/color';
 import { STAR } from '../ui/icons';
 import { renderBoard, renderLevelKeys } from '../ui/board';
@@ -168,3 +170,4 @@ $('levels').onclick = e => { const b = (e.target as Element).closest<HTMLElement
 $('start').onclick = $('again').onclick = () => void start();
 $('restart').onclick = () => void start(false); // the same colors, shuffled again
 void renderIdle();
+void playOrder($('art')); // pauses by itself while another screen is on

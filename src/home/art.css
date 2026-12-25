@@ -1,0 +1,20 @@
+/* the moving pictures (art.ts): sized in container units, so they fit any card */
+.stage{container-type:size;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+.ra{position:relative;width:min(150cqh,100cqw);height:100cqh;--u:min(1cqh,.72cqw)}
+.ra-chip{position:absolute;left:50%;top:50%;width:calc(50*var(--u));margin:calc(-34*var(--u)) 0 0 calc(-25*var(--u));border-radius:calc(4*var(--u));overflow:hidden;background:#ececec;color:#3a3a3c;transition:transform 520ms var(--ease),opacity 240ms var(--ease)}
+.ra-chip div{height:calc(58*var(--u))}.ra-chip span{display:block;text-align:left;font-size:calc(5*var(--u));line-height:1;padding:calc(2.7*var(--u)) calc(3.4*var(--u));font-weight:500}
+.ra-wheel{position:absolute;left:50%;top:50%;width:calc(62*var(--u));height:calc(62*var(--u));margin:calc(-31*var(--u));border-radius:50%;
+  background:radial-gradient(closest-side,#9a9a9a,rgba(154,154,154,0)),conic-gradient(from 90deg,#f55,#ff5,#5f5,#5ff,#55f,#f5f,#f55);opacity:0;transform:translateX(calc(20*var(--u))) scale(.8);transition:transform 480ms var(--ease),opacity 240ms var(--ease)}
+.ra-knob{position:absolute;left:50%;top:50%;width:calc(9*var(--u));height:calc(9*var(--u));margin:calc(-4.5*var(--u));border-radius:50%;border:calc(1.4*var(--u)) solid #fff;box-shadow:0 0 0 calc(.5*var(--u)) rgba(0,0,0,.35);
+  transform:rotate(var(--a,0deg)) translateX(calc(var(--r,.5)*27*var(--u)))}
+.ra[data-step=memo] .y{opacity:0}
+.ra[data-step=pick] .t{opacity:0;transform:translateX(calc(-34*var(--u)))}.ra[data-step=pick] .y{transform:translateX(calc(-34*var(--u)))}
+.ra[data-step=pick] .ra-wheel{opacity:1;transform:translateX(calc(33*var(--u)))}
+.ra[data-step=result] .t{transform:translateX(calc(-23*var(--u))) rotate(-5deg)}.ra[data-step=result] .y{transform:translateX(calc(23*var(--u))) rotate(5deg)}
+.sa{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:2.6cqmin;width:76cqmin}
+.sa i{aspect-ratio:1;border-radius:5cqmin;background:var(--c);box-shadow:0 1.8cqmin 0 var(--d);transition:background-color 260ms var(--ease) var(--delay,0ms),box-shadow 260ms var(--ease) var(--delay,0ms),transform 90ms var(--ease)}
+.sa i.down{transform:translateY(1.4cqmin);box-shadow:0 .4cqmin 0 var(--d);transition:transform 90ms var(--ease),box-shadow 90ms var(--ease)}
+.sa b{position:absolute;font-size:11cqmin;font-weight:700;color:#fff;opacity:0;text-shadow:0 .6cqmin 1.6cqmin rgba(0,0,0,.45);transform:translate(-50%,-50%)}
+.sa b.go{animation:up 750ms var(--ease)}
+@keyframes up{0%{opacity:0;transform:translate(-50%,-30%)}20%,60%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
+.stage .cb{width:76cqmin;--gap:1cqmin;--r:3.5cqmin;--R:5cqmin}

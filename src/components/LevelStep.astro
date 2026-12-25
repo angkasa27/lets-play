@@ -1,10 +1,12 @@
 ---
 // Pick a level and see its top scores: the board, the level keys, then back + Play under the thumb.
 // The game fills them with renderLevelKeys() and renderBoard() from src/ui/board.ts. The slot goes above the board.
+// name + art: the game's name and moving picture (src/home/art.ts), for games that open on this step.
 import Icon from './Icon.astro';
-interface Props { backId: string; backLabel: string }
-const { backId, backLabel } = Astro.props;
+interface Props { backId: string; backLabel: string; name?: string; art?: string }
+const { backId, backLabel, name, art } = Astro.props;
 ---
+{name && <header class="intro"><div class="stage" id="art" aria-hidden="true" set:html={art} /><h1>{name}</h1></header>}
 <slot />
 <div class="board-title" id="boardTitle"></div>
 <ul class="board" id="board"></ul>

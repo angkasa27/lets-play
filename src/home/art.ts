@@ -1,5 +1,5 @@
-// The moving pictures on the collection page: each plays its own game in a loop. The markup is drawn at build time
-// (index.astro), main.ts starts the loops. Off screen they pause; with reduced motion they stay still.
+// The moving pictures on the collection page and above Spot's and Order's top scores: each plays its own game in a loop. The markup
+// is drawn at build time (index.astro, LevelStep.astro), the page's main.ts starts the loops. Off screen they pause; with reduced motion they stay still.
 import { type HSL, css, hsl2rgb, oklab, oklab2rgb } from '../ui/color';
 import { CORNERS, gradient, shuffled } from '../order/puzzle';
 import { boardHTML, moveTo } from '../order/board';

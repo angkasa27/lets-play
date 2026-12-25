@@ -1,6 +1,8 @@
 // Spot the Difference: idle → 3·2·1 → 30s of grids (one tile is off) → done.
 import '../ui/style.css';
+import '../home/art.css';
 import './style.css';
+import { playSpot } from '../home/art';
 import { type RGB } from '../ui/color';
 import { BOARD_ROWS, renderBoard, renderLevelKeys } from '../ui/board';
 import { LEVELS, type LevelId, type Round, makeRound } from './round';
@@ -121,3 +123,4 @@ $('toIdle').onclick = () => void renderIdle();
 $('levels').onclick = e => { const b = (e.target as Element).closest<HTMLElement>('.level'); if (b) { level = b.dataset.v as LevelId; void renderIdle(); } };
 $('start').onclick = start; $('again').onclick = start;
 void renderIdle();
+void playSpot($('art')); // pauses by itself while another screen is on

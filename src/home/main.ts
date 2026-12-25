@@ -1,6 +1,7 @@
 // Collection page: the cards are static (src/pages/index.astro); this only sets their pictures moving.
 import '../ui/style.css';
 import '../order/board.css';
+import './art.css';
 import './style.css';
 import { playOrder, playRecall, playSpot } from './art';
 

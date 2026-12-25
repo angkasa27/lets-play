@@ -50,6 +50,9 @@ p{color:var(--text2);margin:0;font-size:15px}
 /* step 2: level list + top scores */
 .stephead{display:flex;margin-bottom:16px}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border-radius:999px;font-size:13px;font-weight:500;color:#141415;background:var(--c)}
+/* a game that opens on this step: its picture and name, centered in the space above the scores. The picture takes what the screen has left */
+.intro{margin:auto 0}.intro .stage{height:clamp(96px,100dvh - 528px,220px)}.intro h1{margin:12px 0 4px;font-size:28px}.intro~.deck{margin-top:0}
+@media(max-height:623px){.intro .stage{display:none}} /* less than 96px left */
 /* 3D tab switch: every tab is a raised key, the selected one is lit */
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:4px}
 .level{font:inherit;font-size:15px;font-weight:600;color:var(--text2);border:0;border-radius:12px;padding:12px 0;cursor:pointer;background:var(--raised2);box-shadow:0 4px 0 var(--key-edge);
