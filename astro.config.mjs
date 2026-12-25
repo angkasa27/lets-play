@@ -2,7 +2,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://games.asaa.dev', // link previews need full URLs (Layout.astro)
+  site: 'https://play.asaa.dev', // link previews need full URLs (Layout.astro)
   server: { port: 5173 },
   devToolbar: { enabled: false }, // it sits on top of the bottom keys on a phone
   prefetch: true, // the collection page prefetches each game whose card is on screen (src/pages/index.astro)
