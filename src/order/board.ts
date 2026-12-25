@@ -2,7 +2,7 @@
 import { type RGB } from '../ui/color';
 import { locked } from './puzzle';
 
-export const rgb = (c: RGB) => `rgb(${c})`;
+const rgb = (c: RGB) => `rgb(${c})`;
 // a tile sits on cell (--x, --y); moving it is changing those two
 export const moveTo = (tile: HTMLElement, cell: number, cols: number): void => {
   tile.style.setProperty('--x', String(cell % cols)); tile.style.setProperty('--y', String(Math.floor(cell / cols)));

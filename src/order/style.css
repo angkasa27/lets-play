@@ -15,15 +15,6 @@
 .ct.no i{animation:no 240ms var(--ease)} /* a fixed corner shakes its head */
 @keyframes no{25%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
 
-/* top scores: a gallery of finished pictures, the best one big */
-.board{margin-top:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px 12px;text-align:center}
-.board li{display:block;height:auto}
-.board b{display:block;font-size:15px;margin-top:6px}.board span{display:block;font-size:13px;color:var(--text2)}
-.board li:first-child{grid-column:1/-1;display:flex;align-items:center;gap:20px;text-align:left}
-.board li:first-child b{font-size:44px;line-height:1;margin:0 0 8px;letter-spacing:-.02em}
-.mini{display:grid;grid-template-columns:repeat(var(--cols),1fr);aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--raised)}
-.board li:first-child .mini{width:112px;border-radius:14px;flex:none}
-
 /* done: the picture, then stars, score and one line */
 #prize{align-self:center;margin-top:16px;position:relative;z-index:2}
 #prize .cb{width:208px;--gap:1.95px;--r:7.8px;--R:14px}

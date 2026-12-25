@@ -4,10 +4,10 @@ import './board.css';
 import './style.css';
 import { type RGB } from '../ui/color';
 import { STAR } from '../ui/icons';
-import { when } from '../ui/when';
-import { BOARD_ROWS, renderLevelKeys } from '../ui/board';
+import { renderBoard, renderLevelKeys } from '../ui/board';
 import { CORNERS, LEVELS, type LevelId, fewest, gradient, shuffled } from './puzzle';
-import { boardHTML, moveTo, rgb } from './board';
+import { boardHTML, moveTo } from './board';
+import { scoreOf, starsOf } from './record';
 import { scores } from '../scores/store';
 
 const PREVIEW_MS = 1600, SHUFFLE_MS = 520, DRAG_PX = 6; // a press that moves less than DRAG_PX is a tap
@@ -39,13 +39,7 @@ async function renderIdle(): Promise<void> {
   await saving;
   const top = (await scores.list('order')).filter(g => g.level === shown).sort((a, b) => b.score - a.score);
   if (level !== shown) return;
-  $('boardTitle').textContent = `Top scores · ${L().name}`;
-  $('board').innerHTML = Array.from({ length: BOARD_ROWS }, (_, i) => {
-    const g = top[i];
-    if (!g) return '<li><div class="mini"></div><div><b>–</b></div></li>';
-    const picture = `<div class="mini" style="--cols:${L().cols}">${gradient(g.corners, L()).map(c => `<i style="background:${rgb(c)}"></i>`).join('')}</div>`;
-    return `<li>${picture}<div><b>${g.score.toLocaleString()}</b>${i ? '' : `<span>${g.swaps} swaps</span><span>${when(g.playedAt)}</span>`}</div></li>`;
-  }).join('');
+  renderBoard(`Top scores · ${L().name}`, top.map(g => ({ score: g.score, note: `${g.swaps} swaps`, playedAt: g.playedAt })));
 }
 
 // ---- playing
@@ -142,8 +136,8 @@ wall.addEventListener('keydown', e => {
 // ---- done: the board glides up → its tiles grow into one picture, a light crosses it (board.css) → stars and score
 async function finish(): Promise<void> {
   playing = false;
-  const score = Math.round(1000 * best / swaps), extra = swaps - best, stars = extra ? (score >= 750 ? 2 : 1) : 3; // twice the swaps, half the points
-  saving = scores.save('order', { playedAt: new Date().toISOString(), level, score, swaps, fewest: best, corners });
+  const score = scoreOf(best, swaps), extra = swaps - best, stars = starsOf(best, swaps);
+  saving = scores.save('order', { playedAt: new Date().toISOString(), level, score, swaps, fewest: best });
   let me = run;
   await sleep(380); if (me !== run) return; // the last tile settles first
   const from = $('wall').firstElementChild!.getBoundingClientRect(), late = $('late'), big = $('doneScore');

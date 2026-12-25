@@ -1,4 +1,5 @@
 // ScoreStore in this browser's localStorage: one key per game, newest first, at most MAX_GAMES each.
+import { scoreOf } from '../order/record';
 import type { GameId, Records, ScoreStore } from './store';
 
 // recall and spot: the keys those games used before this store existed, so games saved back then carry over
@@ -8,6 +9,7 @@ const MAX_GAMES = 200;
 // games saved by older versions, brought up to date as they're read
 const UPGRADE: { [G in GameId]?: (r: Records[G]) => Records[G] } = {
   spot: g => ({ ...g, score: g.score ?? g.found * 100 }), // saved before points existed: 100 a find
+  order: g => ({ ...g, score: scoreOf(g.fewest, g.swaps) }), // the first days scored harsher
 };
 
 function read<G extends GameId>(game: G): Records[G][] {
