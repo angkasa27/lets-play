@@ -1,5 +1,5 @@
 ---
-// Color Games: the collection page, one card per game. Add a game: a row here, its picture in src/home/art.ts, its .look-* in src/ui/style.css.
+// The collection page, one card per game. Add a game: a row here, its picture in src/home/art.ts, its .look-* in src/ui/style.css.
 import Layout from '../layouts/Layout.astro';
 import { orderHTML, recallHTML, spotHTML } from '../home/art';
 const GAMES = [
@@ -8,9 +8,9 @@ const GAMES = [
   { id: 'order', name: 'Color Order', tagline: 'Swap them into a gradient.', art: orderHTML },
 ];
 ---
-<Layout title="Color Games" bare>
+<Layout title="Let’s play!" bare>
 <main class="home">
-  <h1>Color Games</h1>
+  <h1>Let’s play!</h1>
   <div class="cards">
     {GAMES.map(g => (
       <a class={`card look-${g.id}`} href={`/${g.id}/`} aria-label={`Play ${g.name}`} data-astro-prefetch="viewport">
